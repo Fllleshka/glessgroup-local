@@ -58,18 +58,33 @@ function renderTasks(root, tasks, generatedAt) {
   root.replaceChildren(el("ul", "card tasks", ...rows));
 }
 
+// Полоска доли от максимума; скринридеру она не нужна, число стоит рядом текстом.
+function barTrack(value, max) {
+  const bar = el("span", "bar");
+  bar.style.width = `${f.barPercent(value, max)}%`;
+  const track = el("span", "bar-track", bar);
+  track.setAttribute("aria-hidden", "true");
+  return track;
+}
+
 function renderPreviousWeek(prev) {
-  const line = el("p", "card prev-week",
-    el("span", "muted", `Прошлая неделя ${f.shortPeriodLabel(prev.label)}`),
-    "\u00a0· ",
-    el("strong", "", `всего ${f.formatNumber(prev.total)} фото`));
-  for (const p of f.sortPeople(prev.people, "photos")) {
-    const unknown = f.isUnknownPerson(p.person);
-    const name = unknown ? "неопределено" : p.person;
-    line.append("\u00a0· ", el("span", unknown ? "nowrap muted" : "nowrap",
-      `${name} ${f.formatNumber(p.photos)}`));
-  }
-  return line;
+  const people = f.sortPeople(prev.people, "photos");
+  const max = Math.max(0, ...people.map((p) => p.photos));
+  // Пробелы между частями строки — чтобы читалось «Иванов 164», а не слитно.
+  const rows = people.map((p) => el("li", f.isUnknownPerson(p.person) ? "prev-row unknown" : "prev-row",
+    el("span", "prev-name", p.person), " ",
+    barTrack(p.photos, max), " ",
+    el("span", "prev-value", f.formatNumber(p.photos))));
+  const list = el("ul", "prev-list", ...rows);
+  // Safari без явной роли не считает списком ul без маркеров.
+  list.setAttribute("role", "list");
+
+  return el("div", "card prev-week",
+    el("div", "prev-head",
+      el("h3", "prev-title", "Прошлая неделя ",
+        el("span", "muted", f.shortPeriodLabel(prev.label))),
+      el("p", "prev-total", `${f.formatNumber(prev.total)} фото`)),
+    list);
 }
 
 function stat(label, value) {
@@ -84,15 +99,11 @@ function renderCurrentWeek(week) {
   const headers = ["Сотрудник", "За неделю", "Номеров", "Сегодня", "Последняя загрузка"];
 
   const rows = people.map((p) => {
-    const bar = el("span", "bar");
-    bar.style.width = `${f.barPercent(p.week_photos, max)}%`;
-    const track = el("span", "bar-track", bar);
-    track.setAttribute("aria-hidden", "true");
     const name = el("th", f.isUnknownPerson(p.person) ? "muted" : "", p.person);
     name.scope = "row";
     return el("tr", "",
       name,
-      el("td", "", el("div", "bar-cell", track, el("span", "bar-value", f.formatNumber(p.week_photos)))),
+      el("td", "", el("div", "bar-cell", barTrack(p.week_photos, max), el("span", "bar-value", f.formatNumber(p.week_photos)))),
       el("td", "num", f.formatNumber(p.week_numbers)),
       el("td", p.today_photos ? "num" : "num muted", f.formatToday(p.today_photos)),
       el("td", "num muted", f.formatDateTime(p.last_upload)));

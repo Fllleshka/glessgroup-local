@@ -138,7 +138,24 @@ h2 { font-size: 16px; margin: 24px 0 8px; }
 .task-overdue { font-size: 13px; color: var(--warn); font-weight: 600; }
 
 .prev-week { margin-bottom: var(--gap); }
-.nowrap { white-space: nowrap; }
+.prev-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0 12px; margin-bottom: 4px; }
+.prev-title { font-size: 15px; font-weight: 600; }
+.prev-title .muted { font-weight: 400; white-space: nowrap; }
+.prev-total { margin-left: auto; font-size: 22px; font-weight: 600; white-space: nowrap; }
+/* Общая сетка на весь список, чтобы полоски начинались на одной линии. */
+.prev-list { display: grid; grid-template-columns: fit-content(45%) minmax(40px, 1fr) max-content; column-gap: 12px; }
+/* Первая пара колонок — запасная для браузеров без subgrid. */
+.prev-row {
+  grid-column: 1 / -1; display: grid; align-items: center; column-gap: 12px;
+  grid-template-columns: 8.5em minmax(40px, 1fr) 4ch;
+  grid-template-columns: subgrid;
+  padding: 6px 0; border-top: 1px solid var(--line);
+}
+.prev-row:last-child { padding-bottom: 0; }
+.prev-name { overflow-wrap: anywhere; }
+.prev-value { text-align: right; }
+.prev-row.unknown { color: var(--text-muted); }
+.prev-row.unknown .bar { background: var(--text-muted); opacity: .45; }
 .stats { display: flex; flex-wrap: wrap; gap: 8px 32px; margin-bottom: 8px; }
 .stat-value { font-size: 22px; font-weight: 600; }
 
@@ -154,6 +171,7 @@ h2 { font-size: 16px; margin: 24px 0 8px; }
 .photo-table td.muted { font-size: 13px; }
 .bar-cell { display: flex; align-items: center; gap: 8px; }
 .bar-track { flex: 1; min-width: 40px; max-width: 220px; }
+.prev-row .bar-track { max-width: none; }
 .bar { display: block; height: 8px; border-radius: 4px; background: var(--bar); }
 .bar-value { min-width: 3ch; text-align: right; }
 
