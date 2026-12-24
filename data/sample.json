@@ -190,7 +190,7 @@
   ],
   "photos": {
     "prev_week": {
-      "label": "13.12–19.12.2026",
+      "label": "12.12–18.12.2026",
       "total": 424,
       "people": [
         {
@@ -216,7 +216,7 @@
       ]
     },
     "current_week": {
-      "since": "2026-12-20T00:00:00",
+      "since": "2026-12-19T00:00:00",
       "total_photos": 238,
       "total_numbers": 53,
       "today_photos": 30,
