@@ -65,7 +65,8 @@ function Write-Version {
 function Test-Healthy {
     for ($i = 1; $i -le 5; $i++) {
         Start-Sleep 2
-        $out = & curl.exe -fsS --max-time 15 --resolve "${HostName}:443:127.0.0.1" "https://$HostName/"
+        # на сервере задан HTTPS_PROXY (mihomo для Telegram) — к своему сайту ходим напрямую
+        $out = & curl.exe -fsS --noproxy '*' --max-time 15 --resolve "${HostName}:443:127.0.0.1" "https://$HostName/"
         if ($LASTEXITCODE -eq 0 -and ($out | Out-String).Contains('<meta name="glessgroup-local"')) { return $true }
         Write-Host "   попытка $i — сайт пока не отвечает"
     }
