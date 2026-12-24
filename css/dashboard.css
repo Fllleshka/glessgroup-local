@@ -56,9 +56,12 @@ ul { list-style: none; }
     max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
 }
 
-.header { display: flex; justify-content: space-between; align-items: center; gap: var(--gap); margin-bottom: var(--gap); }
+.header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--gap); margin-bottom: var(--gap); }
+.header > :first-child { flex: 1 1 220px; }
+.header-actions { margin-left: auto; }
 h1 { font-size: 20px; line-height: 1.25; }
 h2 { font-size: 16px; margin: 24px 0 8px; }
+.header-actions, .user { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
 .header-time, .muted, .no-data { color: var(--text-muted); }
 .muted { font-size: 13px; }
 
@@ -74,6 +77,19 @@ h2 { font-size: 16px; margin: 24px 0 8px; }
   cursor: pointer;
 }
 .button:disabled { opacity: .6; cursor: default; }
+
+.login { max-width: 360px; margin: 10vh auto 0; }
+.login h1 { text-align: center; margin-bottom: 16px; }
+.login-form { display: flex; flex-direction: column; gap: 6px; padding: 16px; }
+.login-form label { font-size: 13px; color: var(--text-muted); }
+/* 16px — иначе iPhone приближает страницу при вводе. */
+.login-form input {
+  width: 100%; min-height: 44px; padding: 0 12px; margin-bottom: 6px;
+  font: inherit; font-size: 16px; color: var(--text); background: var(--bg);
+  border: 1px solid var(--line); border-radius: var(--radius);
+}
+.login-form .button { min-height: 44px; margin-top: 6px; }
+.login-error { color: var(--bad); }
 
 .banner {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--gap);

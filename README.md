@@ -11,13 +11,25 @@ cd glessgroup-local
 python3 -m http.server
 ```
 
-Открыть http://localhost:8000. Пример с ошибками: http://localhost:8000/?sample=errors.
+Открыть пример: http://localhost:8000/?sample=1, пример с ошибками: http://localhost:8000/?sample=errors.
+Без `?sample` страница обращается к настоящему API и просит войти.
 Двойной клик по `index.html` не сработает: модули JavaScript загружаются только по HTTP.
 
-## Переключение на настоящий API
+## API и вход
 
-В `js/config.js` поставить `USE_SAMPLE = false` и проверить `API_BASE`.
-Страница делает один запрос `GET {API_BASE}/api/v1/dashboard` с `credentials: "include"`.
+Адрес API — `API_BASE` в `js/config.js`. `USE_SAMPLE = false` означает настоящий API;
+`?sample=1` и `?sample=errors` включают пример без входа.
+
+| Запрос | Ответ |
+|---|---|
+| `POST /api/v1/auth/login` `{login, password}` | 200 `{login}` и HttpOnly cookie; 401 `{detail}` |
+| `POST /api/v1/auth/logout` | 204 |
+| `GET /api/v1/auth/me` | 200 `{login}` или 401 |
+| `GET /api/v1/dashboard` | 200 с данными или 401 |
+
+Все запросы идут с `credentials: "include"`. На любой 401 страница показывает форму входа
+и останавливает автообновление. Пароль в браузере страница не хранит — сохранить его
+может только менеджер паролей самого браузера или телефона.
 
 API должен разрешить CORS для `https://local.gless.group` с передачей cookie:
 `Access-Control-Allow-Origin: https://local.gless.group` (не `*`) и

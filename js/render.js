@@ -149,6 +149,13 @@ function renderErrors(root, errors) {
     el("ul", "", ...errors.map((text) => el("li", "", text))));
 }
 
+// После выхода данные не должны оставаться в странице.
+export function clearDashboard() {
+  for (const id of ["summary", "balances", "tasks", "photos", "checks", "errors"]) {
+    document.getElementById(id).replaceChildren();
+  }
+}
+
 export function renderDashboard(data) {
   const byId = (id) => document.getElementById(id);
   byId("data-time").textContent = f.formatDataTime(data.generated_at);
