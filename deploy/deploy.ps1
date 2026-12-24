@@ -17,7 +17,8 @@ param(
     [Parameter(Mandatory = $true)][string]$Commit,
     [string]$App = 'E:\glessgroup-local',
     [string]$HostName = 'local.gless.group',
-    [string]$Site = 'glesslocal'
+    [string]$Site = 'glesslocal',
+    [string]$ApiApp = 'E:\glessgroupfastapi'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -61,6 +62,22 @@ function Write-Version {
     }
 }
 
+# Коммиты этого репозитория — в базу API, для блока «Работа над системой» на дашборде.
+# Ошибка — только предупреждение: сайт уже обновлён
+function Save-CommitHistory {
+    try {
+        Push-Location -Path $ApiApp
+        try {
+            & (Join-Path $ApiApp '.venv\Scripts\python.exe') -m deploy.record_commits --repo glessgroup-local --path $App
+            if ($LASTEXITCODE -ne 0) { throw "record_commits завершился с кодом $LASTEXITCODE" }
+        }
+        finally { Pop-Location }
+    }
+    catch {
+        Write-Host "::warning::Коммиты для дашборда не записаны: $($_.Exception.Message)"
+    }
+}
+
 # Запрос к своему сайту по HTTPS через 127.0.0.1 — с правильным SNI
 function Test-Healthy {
     for ($i = 1; $i -le 5; $i++) {
@@ -92,6 +109,7 @@ try {
     # Отбор по имени через Where-Object: Get-Website -Name в части версий IIS возвращает все сайты
     if (-not (Get-Website | Where-Object { $_.Name -eq $Site })) {
         Step "Сайта $Site в IIS нет — проверять нечего"
+        Save-CommitHistory
         Write-Result 'no_site' 'Сайт в IIS ещё не создан — файлы обновлены'
         exit 0
     }
@@ -105,6 +123,7 @@ catch {
 }
 if ($healthy) {
     Step "Сайт работает на $Commit"
+    Save-CommitHistory
     Write-Result 'ok'
     exit 0
 }

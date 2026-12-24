@@ -210,3 +210,66 @@ export function barPercent(value, max) {
 export function formatToday(count) {
   return count > 0 ? `+${formatNumber(count)}` : "0";
 }
+
+// --- Коммиты («Работа над системой») ---
+
+const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня",
+  "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+const COMMIT_FORMS = ["коммит", "коммита", "коммитов"];
+const REPOS = {
+  "glessgroupfastapi": { label: "API", kind: "api" },
+  "glessgroup-local": { label: "Сайт", kind: "site" },
+};
+
+export function commitsCountText(count) {
+  return `${formatNumber(count)} ${plural(count, COMMIT_FORMS)}`;
+}
+
+export function commitsSummary({ week, month }) {
+  return `За 7 дней: ${commitsCountText(week)} · за 30 дней: ${formatNumber(month)}`;
+}
+
+export function repoBadge(repo) {
+  return REPOS[repo] || { label: String(repo), kind: "other" };
+}
+
+// Предыдущий календарный день для частей из parseLocal, результат "ГГГГ-ММ-ДД".
+function previousDate({ year, month, day }) {
+  let y = Number(year);
+  let m = Number(month);
+  let d = Number(day) - 1;
+  if (d === 0) {
+    m -= 1;
+    if (m === 0) {
+      m = 12;
+      y -= 1;
+    }
+    const leap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+    d = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1];
+  }
+  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
+// «Сегодня», «Вчера», «22 декабря» (с годом, если он не тот, что у данных).
+export function dayLabel(value, generatedAt) {
+  const t = parseLocal(value);
+  if (!t) return "Без даты";
+  const now = parseLocal(generatedAt);
+  const date = `${t.year}-${t.month}-${t.day}`;
+  if (now && date === `${now.year}-${now.month}-${now.day}`) return "Сегодня";
+  if (now && date === previousDate(now)) return "Вчера";
+  const text = `${Number(t.day)} ${MONTHS[Number(t.month) - 1]}`;
+  return now && t.year === now.year ? text : `${text} ${t.year}`;
+}
+
+// Соседние коммиты одного дня — в одну группу; порядок из API не меняется.
+export function groupByDay(items, generatedAt) {
+  const groups = [];
+  for (const item of items) {
+    const label = dayLabel(item.committed_at, generatedAt);
+    const last = groups[groups.length - 1];
+    if (last && last.label === label) last.items.push(item);
+    else groups.push({ label, items: [item] });
+  }
+  return groups;
+}

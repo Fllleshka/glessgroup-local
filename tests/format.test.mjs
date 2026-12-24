@@ -181,3 +181,38 @@ test("formatToday", () => {
   assert.equal(f.formatToday(18), "+18");
   assert.equal(f.formatToday(0), "0");
 });
+
+test("commitsCountText и commitsSummary", () => {
+  assert.deepEqual([0, 1, 2, 5, 11, 21, 64].map(f.commitsCountText), [
+    "0 коммитов", "1 коммит", "2 коммита", "5 коммитов", "11 коммитов", "21 коммит", "64 коммита",
+  ]);
+  assert.equal(f.commitsSummary({ week: 18, month: 64 }), "За 7 дней: 18 коммитов · за 30 дней: 64");
+});
+
+test("repoBadge", () => {
+  assert.equal(f.repoBadge("glessgroupfastapi").label, "API");
+  assert.equal(f.repoBadge("glessgroup-local").label, "Сайт");
+  assert.deepEqual(f.repoBadge("other"), { label: "other", kind: "other" });
+});
+
+test("dayLabel", () => {
+  const now = "2026-12-24T15:30:00";
+  assert.equal(f.dayLabel("2026-12-24T00:00:00", now), "Сегодня");
+  assert.equal(f.dayLabel("2026-12-23T23:59:59", now), "Вчера");
+  assert.equal(f.dayLabel("2026-12-22T10:00:00", now), "22 декабря");
+  assert.equal(f.dayLabel("2025-12-24T10:00:00", now), "24 декабря 2025");
+  assert.equal(f.dayLabel("2026-11-30T10:00:00", "2026-12-01T09:00:00"), "Вчера");
+  assert.equal(f.dayLabel("2026-12-31T10:00:00", "2027-01-01T09:00:00"), "Вчера");
+  assert.equal(f.dayLabel("2028-02-29T10:00:00", "2028-03-01T09:00:00"), "Вчера");
+  assert.equal(f.dayLabel("2027-02-28T10:00:00", "2027-03-01T09:00:00"), "Вчера");
+  assert.equal(f.dayLabel(null, now), "Без даты");
+});
+
+test("groupByDay", () => {
+  const at = (committed_at) => ({ committed_at });
+  const groups = f.groupByDay(
+    [at("2026-12-24T12:00:00"), at("2026-12-24T09:00:00"), at("2026-12-20T09:00:00")],
+    "2026-12-24T15:30:00");
+  assert.deepEqual(groups.map((g) => [g.label, g.items.length]), [["Сегодня", 2], ["20 декабря", 1]]);
+  assert.deepEqual(f.groupByDay([], "2026-12-24T15:30:00"), []);
+});

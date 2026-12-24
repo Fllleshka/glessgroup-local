@@ -259,5 +259,193 @@
       ]
     }
   },
+  "commits": {
+    "week": 20,
+    "month": 64,
+    "items": [
+      {
+        "repo": "glessgroupfastapi",
+        "sha": "9f3a1c7",
+        "committed_at": "2026-12-24T15:05:00",
+        "subject": "Дашборд: раздел commits в ответе /api/v1/dashboard",
+        "body": "- коммиты обоих репозиториев, новые сверху\n- счётчики за 7 и 30 дней"
+      },
+      {
+        "repo": "glessgroup-local",
+        "sha": "a6c78c4",
+        "committed_at": "2026-12-24T14:40:00",
+        "subject": "Дашборд: блок «Работа над системой» с лентой коммитов",
+        "body": "- прокрутка внутри блока\n- тело коммита раскрывается по нажатию"
+      },
+      {
+        "repo": "glessgroup-local",
+        "sha": "ae54fc1",
+        "committed_at": "2026-12-24T12:10:00",
+        "subject": "Фото товаров: прошлая неделя карточкой, сотрудники в столбик с полосками",
+        "body": null
+      },
+      {
+        "repo": "glessgroupfastapi",
+        "sha": "b5e26be",
+        "committed_at": "2026-12-24T10:25:00",
+        "subject": "Дашборд: ночная проверка пишет результат в night_checks и task_runs",
+        "body": "- статус каждого файла\n- возраст в часах на момент проверки\n- отметка о запуске задачи"
+      },
+      {
+        "repo": "glessgroup-local",
+        "sha": "bd6fdbb",
+        "committed_at": "2026-12-23T18:45:00",
+        "subject": "Вход по логину и паролю: форма, кнопка «Выйти», настоящий API по умолчанию",
+        "body": null
+      },
+      {
+        "repo": "glessgroupfastapi",
+        "sha": "c4fd4b8",
+        "committed_at": "2026-12-23T17:20:00",
+        "subject": "Вход: сессия в HttpOnly cookie, ручки login, logout и me",
+        "body": "- пароль хранится только в виде хеша\n- на 401 страница показывает форму входа"
+      },
+      {
+        "repo": "glessgroupfastapi",
+        "sha": "cc8abb5",
+        "committed_at": "2026-12-23T11:35:00",
+        "subject": "Прайсы: схемы Mazda EPC для позиций без своего фото",
+        "body": null
+      },
+      {
+        "repo": "glessgroup-local",
+        "sha": "d4182b2",
+        "committed_at": "2026-12-22T19:00:00",
+        "subject": "Пайплайн: основная ветка main",
+        "body": null
+      },
+      {
+        "repo": "glessgroup-local",
+        "sha": "dba59af",
+        "committed_at": "2026-12-22T16:15:00",
+        "subject": "Фото товаров выше задач, версия в подвале, web.config и пайплайн деплоя на IIS",
+        "body": "- версия 1.<число коммитов>\n- откат, если сайт не отвечает"
+      },
+      {
+        "repo": "glessgroupfastapi",
+        "sha": "e3330ac",
+        "committed_at": "2026-12-22T13:50:00",
+        "subject": "Балансы: прогноз, на сколько дней хватит денег",
+        "body": null
+      },
+      {
+        "repo": "glessgroupfastapi",
+        "sha": "eac07a9",
+        "committed_at": "2026-12-22T10:05:00",
+        "subject": "Балансы: ежедневная проверка Авито, Дром и Яндекс Директ",
+        "body": "- история по дням\n- предупреждение, когда денег мало"
+      },
+      {
+        "repo": "glessgroup-local",
+        "sha": "f24dea6",
+        "committed_at": "2026-12-21T18:30:00",
+        "subject": "Примеры: неделя с субботы 19.12, прошлая 12.12–18.12",
+        "body": null
+      },
+      {
+        "repo": "glessgroup-local",
+        "sha": "f9db5a3",
+        "committed_at": "2026-12-21T17:10:00",
+        "subject": "Первая версия статического дашборда",
+        "body": "- сводка, балансы, задачи, фото\n- светлая и тёмная тема"
+      },
+      {
+        "repo": "glessgroupfastapi",
+        "sha": "0168ca0",
+        "committed_at": "2026-12-21T12:40:00",
+        "subject": "Дашборд: одна ручка отдаёт все разделы панели",
+        "body": null
+      },
+      {
+        "repo": "glessgroupfastapi",
+        "sha": "08f639d",
+        "committed_at": "2026-12-20T16:55:00",
+        "subject": "Фото товаров: статистика по сотрудникам за неделю",
+        "body": "- неделя считается с субботы\n- «Неопределено» показывается последним"
+      },
+      {
+        "repo": "glessgroupfastapi",
+        "sha": "1083a9a",
+        "committed_at": "2026-12-20T11:20:00",
+        "subject": "Задачи: результат каждого запуска сохраняется в task_runs",
+        "body": null
+      },
+      {
+        "repo": "glessgroupfastapi",
+        "sha": "1811197",
+        "committed_at": "2026-12-19T15:45:00",
+        "subject": "Мониторинг: проверка трёх сайтов и уведомление в Telegram",
+        "body": null
+      },
+      {
+        "repo": "glessgroupfastapi",
+        "sha": "1f9e894",
+        "committed_at": "2026-12-19T10:30:00",
+        "subject": "Деплой: проверка сайта после обновления и откат при неудаче",
+        "body": "- пять попыток с паузой\n- сообщение о результате в Telegram"
+      },
+      {
+        "repo": "glessgroupfastapi",
+        "sha": "272bf91",
+        "committed_at": "2026-12-18T17:35:00",
+        "subject": "Прайсы: выгрузка для 2ГИС",
+        "body": null
+      },
+      {
+        "repo": "glessgroupfastapi",
+        "sha": "2eb968e",
+        "committed_at": "2026-12-18T12:00:00",
+        "subject": "Прайсы: файл avito_tofix.xlsx для позиций на исправление",
+        "body": null
+      },
+      {
+        "repo": "glessgroupfastapi",
+        "sha": "3646d8b",
+        "committed_at": "2026-12-17T18:05:00",
+        "subject": "Прайсы: требования Авито к маслам",
+        "body": "- объём и вязкость из названия\n- спорные позиции уходят на исправление"
+      },
+      {
+        "repo": "glessgroupfastapi",
+        "sha": "3dd4488",
+        "committed_at": "2026-12-17T11:15:00",
+        "subject": "Прайсы: прайс-лист ВК в формате yml",
+        "body": null
+      },
+      {
+        "repo": "glessgroupfastapi",
+        "sha": "4561b85",
+        "committed_at": "2026-12-16T16:40:00",
+        "subject": "Прайсы: Дром отдельно «в наличии» и «под заказ»",
+        "body": null
+      },
+      {
+        "repo": "glessgroupfastapi",
+        "sha": "4cef282",
+        "committed_at": "2026-12-16T09:50:00",
+        "subject": "Выгрузка 1С: сравнение с базой, счётчики созданных и изменённых",
+        "body": null
+      },
+      {
+        "repo": "glessgroupfastapi",
+        "sha": "547c97f",
+        "committed_at": "2026-12-15T18:20:00",
+        "subject": "Фото товаров: разбор папок по номерам деталей перенесён в FastAPI",
+        "body": null
+      },
+      {
+        "repo": "glessgroupfastapi",
+        "sha": "5c0a07c",
+        "committed_at": "2026-12-15T10:10:00",
+        "subject": "Расписание задач и журнал ошибок",
+        "body": null
+      }
+    ]
+  },
   "errors": []
 }

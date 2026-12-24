@@ -152,6 +152,58 @@ function renderChecks(root, checks) {
     el("ul", "checks", ...items));
 }
 
+function commitLine(item) {
+  const repo = f.repoBadge(item.repo);
+  // Пробелы между частями — чтобы скринридер и копирование не склеивали слова.
+  return [
+    el("span", "commit-time", f.formatDateTime(item.committed_at)), " ",
+    el("span", `repo ${repo.kind}`, repo.label), " ",
+    el("span", "commit-subject", item.subject),
+  ];
+}
+
+function commitRow(item, open) {
+  const key = `${item.repo}@${item.sha}`;
+  if (!item.body) return el("li", "commit", el("div", "commit-row", ...commitLine(item)));
+  const summary = el("summary", "commit-row", ...commitLine(item));
+  const details = el("details", "", summary, el("p", "commit-body", item.body));
+  details.dataset.key = key;
+  details.open = open.has(key);
+  return el("li", "commit", details);
+}
+
+function renderCommits(root, count, commits, generatedAt) {
+  count.textContent = commits ? f.commitsSummary(commits) : "";
+  if (!commits) return root.replaceChildren(noData());
+  if (!commits.items.length) return root.replaceChildren(el("p", "no-data", "Коммитов пока нет"));
+
+  // Автообновление не должно сворачивать открытое, сбивать прокрутку и фокус.
+  const old = root.firstElementChild;
+  const scrollTop = old ? old.scrollTop : 0;
+  const open = new Set([...root.querySelectorAll("details[open]")].map((d) => d.dataset.key));
+  const active = document.activeElement;
+  const focusKey = root.contains(active) ? active.closest("details")?.dataset.key : null;
+  const focusFeed = active !== null && active === old;
+
+  const days = f.groupByDay(commits.items, generatedAt).map((group) => {
+    const list = el("ul", "commit-list", ...group.items.map((item) => commitRow(item, open)));
+    list.setAttribute("role", "list");
+    return el("div", "commit-day", el("h3", "commit-day-title", group.label), list);
+  });
+  const feed = el("div", "card commits", ...days);
+  feed.tabIndex = 0;
+  feed.setAttribute("role", "region");
+  feed.setAttribute("aria-label", "Лента коммитов, от новых к старым");
+  root.replaceChildren(feed);
+
+  feed.scrollTop = scrollTop;
+  if (focusFeed) feed.focus({ preventScroll: true });
+  else if (focusKey) {
+    [...feed.querySelectorAll("details")].find((d) => d.dataset.key === focusKey)
+      ?.firstElementChild.focus({ preventScroll: true });
+  }
+}
+
 function renderErrors(root, errors) {
   root.hidden = !errors || !errors.length;
   if (root.hidden) return root.replaceChildren();
@@ -162,7 +214,7 @@ function renderErrors(root, errors) {
 
 // После выхода данные не должны оставаться в странице.
 export function clearDashboard() {
-  for (const id of ["summary", "balances", "tasks", "photos", "checks", "errors"]) {
+  for (const id of ["summary", "balances", "tasks", "photos", "checks", "commits", "commits-count", "errors"]) {
     document.getElementById(id).replaceChildren();
   }
 }
@@ -175,5 +227,6 @@ export function renderDashboard(data) {
   renderTasks(byId("tasks"), data.tasks, data.generated_at);
   renderPhotos(byId("photos"), data.photos);
   renderChecks(byId("checks"), data.night_checks);
+  renderCommits(byId("commits"), byId("commits-count"), data.commits, data.generated_at);
   renderErrors(byId("errors"), data.errors);
 }
