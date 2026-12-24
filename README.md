@@ -41,6 +41,86 @@ node --test tests/
 
 ## Выкладка
 
-Скопировать папку в папку сайта IIS. Для работы нужны `index.html`, `css/`, `js/`,
-`icons/`, а пока `USE_SAMPLE = true` — ещё и `data/`. Папки `tests/`, `.git/` и файлы
-`package.json`, `README.md`, `.gitignore` на сайте не нужны.
+Сайт IIS раздаёт файлы прямо из рабочей копии git на сервере (`E:\glessgroup-local`).
+Служебные папки и файлы закрыты в `web.config`. Обновляет копию пайплайн при push в `master`.
+Внизу страницы — версия `1.<число коммитов>`: деплой пишет её в `version.txt`.
+
+## Пайплайн
+
+`.github/workflows/deploy.yml`, запускается при push в `master` и вручную
+(Actions → Deploy → Run workflow).
+
+| Job | Где | Что делает |
+|---|---|---|
+| Тесты | GitHub (Ubuntu) | `node --test tests/` |
+| Проверка файлов | GitHub (Ubuntu) | `node --check` для JavaScript, разбор `data/*.json` и `web.config`, `pytest deploy/tests` |
+| Проверка PowerShell | GitHub (Ubuntu) | PSScriptAnalyzer для `deploy/` |
+| Обновление сайта на IIS | сервер, раннер `glesslocal` | `deploy/deploy.ps1`: переход на коммит, `version.txt`, проверка сайта, при неудаче откат |
+| Уведомление в Telegram | сервер, раннер `glesslocal` | `deploy/notify_pipeline.py`, запускается всегда |
+
+Деплой начинается только после трёх зелёных проверок. Пока сайта `glesslocal` в IIS нет,
+деплой просто обновляет файлы и пишет об этом в уведомлении.
+
+## Первая настройка сервера
+
+Выполняется один раз, в PowerShell от имени администратора.
+
+### 1. Клонировать репозиторий
+
+```powershell
+git clone https://github.com/Fllleshka/glessgroup-local.git E:\glessgroup-local
+```
+
+Деплой делает `git fetch` от имени службы раннера. Если репозиторий приватный, этой учётной записи
+понадобится свой доступ на чтение (например, deploy key); с публичным репозиторием ничего настраивать не нужно.
+
+### 2. Второй self-hosted раннер
+
+Раннер glessapi привязан к своему репозиторию, поэтому для этого нужен отдельный,
+в своей папке. На GitHub: репозиторий glessgroup-local → Settings → Actions → Runners →
+New runner → Windows. Там показаны версия для скачивания и токен.
+
+```powershell
+New-Item -ItemType Directory -Path C:\actions-runner-glesslocal
+Set-Location C:\actions-runner-glesslocal
+# Команды скачивания и распаковки — со страницы New runner (та же версия, что показывает GitHub)
+```
+
+Сначала посмотрите, под какой учётной записью работает уже установленный раннер:
+
+```powershell
+Get-CimInstance Win32_Service -Filter "Name like 'actions.runner%'" | Select-Object Name, StartName
+```
+
+Затем настройте новый:
+
+```powershell
+.\config.cmd --url https://github.com/Fllleshka/glessgroup-local --token <TOKEN из Settings → Actions → Runners → New runner> --labels glesslocal --name SPEED-DEMON-II-glesslocal --runasservice
+```
+
+`config.cmd` спросит учётную запись службы — укажите ту же, что в `StartName`
+(по умолчанию `NT AUTHORITY\NETWORK SERVICE`).
+
+### 3. Права для учётной записи раннера
+
+Подставьте учётную запись из `StartName`, если она другая:
+
+```powershell
+icacls E:\glessgroup-local /grant "NT AUTHORITY\NETWORK SERVICE:(OI)(CI)M" /T
+# Папку клонировал другой пользователь — без этого git откажется с ошибкой "dubious ownership"
+git config --system --add safe.directory E:/glessgroup-local
+```
+
+Той же учётной записи нужно:
+
+- читать `E:\glessgroupfastapi\.env` и запускать `E:\glessgroupfastapi\.venv` (уведомление в Telegram);
+- читать настройки IIS: когда сайт появится, деплой проверяет его через `Get-Website`,
+  а для этого обычно нужны права администратора.
+
+Если раннер glessapi работает под администратором или `LocalSystem`, используйте ту же запись —
+тогда отдельно ничего выдавать не нужно, кроме `safe.directory`.
+
+### 4. Сайт в IIS
+
+Отдельный шаг (домен и HTTPS): сайт `glesslocal` с корнем `E:\glessgroup-local`
+и привязкой `local.gless.group`.

@@ -48,4 +48,20 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden && Date.now() - lastAttempt >= REFRESH_MS) refresh();
 });
 
+// Версию пишет деплой в version.txt. На своём компьютере файла нет — тогда ничего не показываем.
+async function showVersion() {
+  try {
+    const response = await fetch("version.txt", { cache: "no-store" });
+    if (!response.ok) return;
+    const version = (await response.text()).trim();
+    if (!/^\d+(\.\d+)+$/.test(version)) return;
+    const footer = document.getElementById("version");
+    footer.textContent = `Версия ${version}`;
+    footer.hidden = false;
+  } catch {
+    // Версия не обязательна.
+  }
+}
+
+showVersion();
 refresh();

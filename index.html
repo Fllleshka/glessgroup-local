@@ -2,6 +2,8 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
+  <!-- По этой метке deploy.ps1 проверяет, что сайт отдаёт именно нашу страницу -->
+  <meta name="glessgroup-local" content="dashboard">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
@@ -38,14 +40,14 @@
         <div id="balances"></div>
       </section>
 
-      <section aria-labelledby="h-tasks">
-        <h2 id="h-tasks">Ежедневные задачи</h2>
-        <div id="tasks"></div>
-      </section>
-
       <section aria-labelledby="h-photos">
         <h2 id="h-photos">Фото товаров</h2>
         <div id="photos"></div>
+      </section>
+
+      <section aria-labelledby="h-tasks">
+        <h2 id="h-tasks">Ежедневные задачи</h2>
+        <div id="tasks"></div>
       </section>
 
       <section aria-labelledby="h-checks">
@@ -55,6 +57,8 @@
 
       <div class="errors" id="errors" hidden></div>
     </main>
+
+    <footer class="footer" id="version" hidden></footer>
   </div>
 </body>
 </html>

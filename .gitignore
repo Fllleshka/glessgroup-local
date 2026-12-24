@@ -3,3 +3,7 @@
 .vscode/
 node_modules/
 *.log
+__pycache__/
+.pytest_cache/
+# Номер версии пишет деплой
+version.txt

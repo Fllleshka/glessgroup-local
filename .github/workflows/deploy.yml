@@ -1,0 +1,150 @@
+# Деплой статического сайта local.gless.group на IIS (Windows Server 2022, сайт glesslocal).
+#
+# Запускается:
+#   - при push в master — после тестов и проверок;
+#   - вручную: Actions → Deploy → Run workflow.
+#
+# Деплой выполняет self-hosted раннер на сервере (метка glesslocal).
+# На pull_request не запускается: чужой код не должен попадать на сервер.
+#
+# Последний шаг — уведомление в Telegram (deploy/notify_pipeline.py): запускается всегда, даже если тесты
+# или деплой упали; токен и получатели — из .env GlessGroup API на сервере.
+
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-glesslocal
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Тесты
+    runs-on: ubuntu-latest
+    outputs:
+      summary: ${{ steps.node.outputs.summary }}
+      seconds: ${{ steps.node.outputs.seconds }}
+    steps:
+      - name: Время начала
+        run: echo "STARTED=$(date +%s)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: node --test
+        id: node
+        run: |
+          set +e
+          node --test --test-reporter=tap tests/ | tee test.log
+          status=${PIPESTATUS[0]}
+          passed=$(sed -n 's/^# pass \([0-9]*\)$/\1/p' test.log | tail -n 1)
+          failed=$(sed -n 's/^# fail \([0-9]*\)$/\1/p' test.log | tail -n 1)
+          echo "summary=${passed:-0} passed, ${failed:-0} failed" >> "$GITHUB_OUTPUT"
+          echo "seconds=$(( $(date +%s) - STARTED ))" >> "$GITHUB_OUTPUT"
+          exit $status
+
+  check:
+    name: Проверка файлов
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Синтаксис JavaScript
+        run: |
+          find js tests -name '*.js' -o -name '*.mjs' | while read -r file; do
+            node --check "$file" || exit 1
+          done
+      - name: JSON и web.config
+        run: |
+          for file in data/*.json; do
+            python3 -m json.tool "$file" > /dev/null || { echo "::error file=$file::неверный JSON"; exit 1; }
+          done
+          python3 -c "import xml.dom.minidom; xml.dom.minidom.parse('web.config')"
+      - run: pip install pytest requests
+      - name: Тесты уведомления
+        run: python -m pytest deploy/tests -q
+
+  pslint:
+    name: Проверка PowerShell
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Установка PSScriptAnalyzer
+        shell: pwsh
+        run: Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+      - name: Проверка deploy/*.ps1
+        shell: pwsh
+        run: |
+          $result = Invoke-ScriptAnalyzer -Path deploy -Settings deploy/PSScriptAnalyzerSettings.psd1
+          if ($result) {
+              $result | Format-Table ScriptName, Line, RuleName, Severity, Message -AutoSize -Wrap
+              # Аннотации в коде коммита на странице запуска
+              foreach ($r in $result) {
+                  Write-Output "::error file=deploy/$($r.ScriptName),line=$($r.Line)::$($r.RuleName): $($r.Message)"
+              }
+              exit 1
+          }
+          Write-Output 'Замечаний нет'
+
+  deploy:
+    name: Обновление сайта на IIS
+    needs: [test, check, pslint]
+    runs-on: [self-hosted, windows, glesslocal]
+    environment:
+      name: production
+      url: https://local.gless.group
+    timeout-minutes: 10
+    outputs:
+      result: ${{ steps.deploy.outputs.result }}
+      detail: ${{ steps.deploy.outputs.detail }}
+      previous: ${{ steps.deploy.outputs.previous }}
+      version: ${{ steps.deploy.outputs.version }}
+      seconds: ${{ steps.deploy.outputs.seconds }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Деплой
+        id: deploy
+        shell: powershell
+        run: |
+          .\deploy\deploy.ps1 -Commit "${{ github.sha }}"
+          exit $LASTEXITCODE
+
+  notify:
+    name: Уведомление в Telegram
+    needs: [test, check, pslint, deploy]
+    if: always()
+    runs-on: [self-hosted, windows, glesslocal]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Отправка
+        shell: powershell
+        env:
+          PYTHONIOENCODING: utf-8
+          TEST_RESULT: ${{ needs.test.result }}
+          TEST_SUMMARY: ${{ needs.test.outputs.summary }}
+          TEST_SECONDS: ${{ needs.test.outputs.seconds }}
+          CHECK_RESULT: ${{ needs.check.result }}
+          PSLINT_RESULT: ${{ needs.pslint.result }}
+          DEPLOY_RESULT: ${{ needs.deploy.result }}
+          DEPLOY_OUTCOME: ${{ needs.deploy.outputs.result }}
+          DEPLOY_DETAIL: ${{ needs.deploy.outputs.detail }}
+          DEPLOY_VERSION: ${{ needs.deploy.outputs.version }}
+          DEPLOY_PREVIOUS: ${{ needs.deploy.outputs.previous }}
+          DEPLOY_SECONDS: ${{ needs.deploy.outputs.seconds }}
+          COMMIT_SHA: ${{ github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          & E:\glessgroupfastapi\.venv\Scripts\python.exe deploy\notify_pipeline.py
