@@ -1,0 +1,161 @@
+// Построение DOM по разделам. Данные из API вставляются только как текст (textContent).
+import * as f from "./format.js";
+
+function el(tag, className, ...children) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  // Строки добавляются текстовыми узлами, разметка в них не выполняется.
+  node.append(...children.filter((child) => child !== null && child !== undefined && child !== ""));
+  return node;
+}
+
+const noData = () => el("p", "no-data", "Нет данных");
+
+function icon(symbol) {
+  const node = el("span", "icon", symbol);
+  node.setAttribute("aria-hidden", "true");
+  return node;
+}
+
+function badge(state) {
+  return el("span", `badge ${state.level}`, icon(state.icon), state.text);
+}
+
+function renderSummary(root, data) {
+  root.replaceChildren(...f.summaryLine(data).map((item) =>
+    el("span", `summary-item ${item.level}`, item.text)));
+}
+
+function renderBalances(root, balances) {
+  if (!balances || !balances.length) return root.replaceChildren(noData());
+  const cards = balances.map((b) => {
+    const state = f.balanceStatus(b.status);
+    return el("article", state.level === "warn" ? "card balance warn" : "card balance",
+      el("h3", "card-title", b.title),
+      el("p", "balance-amount", f.formatRub(b.amount)),
+      el("p", "muted", f.formatSpend(b.daily_spend, b.days_left)),
+      el("p", "muted", f.formatDayChange(b.day_change)),
+      el("p", "balance-foot", badge(state),
+        el("span", "muted", `проверено ${f.formatDateTime(b.checked_at)}`)));
+  });
+  root.replaceChildren(el("div", "cards", ...cards));
+}
+
+function renderTasks(root, tasks, generatedAt) {
+  if (!tasks || !tasks.length) return root.replaceChildren(noData());
+  const rows = f.sortTasks(tasks).map((task) => {
+    const state = f.taskStatus(task);
+    return el("li", `task ${state.level}`,
+      el("span", "task-icon", icon(state.icon), el("span", "sr-only", `${state.text}: `)),
+      el("div", "task-body",
+        el("div", "task-head",
+          el("span", "task-name", task.task_name),
+          el("span", "task-time", f.taskRunLine(task, generatedAt))),
+        task.details ? el("div", "task-details", f.detailsText(task.details)) : null,
+        task.error_message ? el("div", "task-error", task.error_message) : null,
+        task.overdue ? el("div", "task-overdue", `⚠️ ${f.overdueText(task)}`) : null));
+  });
+  root.replaceChildren(el("ul", "card tasks", ...rows));
+}
+
+function renderPreviousWeek(prev) {
+  const line = el("p", "card prev-week",
+    el("span", "muted", `Прошлая неделя ${f.shortPeriodLabel(prev.label)}`),
+    "\u00a0· ",
+    el("strong", "", `всего ${f.formatNumber(prev.total)} фото`));
+  for (const p of f.sortPeople(prev.people, "photos")) {
+    const unknown = f.isUnknownPerson(p.person);
+    const name = unknown ? "неопределено" : p.person;
+    line.append("\u00a0· ", el("span", unknown ? "nowrap muted" : "nowrap",
+      `${name} ${f.formatNumber(p.photos)}`));
+  }
+  return line;
+}
+
+function stat(label, value) {
+  return el("div", "stat",
+    el("p", "muted", label),
+    el("p", "stat-value", f.formatNumber(value)));
+}
+
+function renderCurrentWeek(week) {
+  const people = f.sortPeople(week.people, "week_photos");
+  const max = Math.max(0, ...people.map((p) => p.week_photos));
+  const headers = ["Сотрудник", "За неделю", "Номеров", "Сегодня", "Последняя загрузка"];
+
+  const rows = people.map((p) => {
+    const bar = el("span", "bar");
+    bar.style.width = `${f.barPercent(p.week_photos, max)}%`;
+    const track = el("span", "bar-track", bar);
+    track.setAttribute("aria-hidden", "true");
+    const name = el("th", f.isUnknownPerson(p.person) ? "muted" : "", p.person);
+    name.scope = "row";
+    return el("tr", "",
+      name,
+      el("td", "", el("div", "bar-cell", track, el("span", "bar-value", f.formatNumber(p.week_photos)))),
+      el("td", "num", f.formatNumber(p.week_numbers)),
+      el("td", p.today_photos ? "num" : "num muted", f.formatToday(p.today_photos)),
+      el("td", "num muted", f.formatDateTime(p.last_upload)));
+  });
+
+  const table = el("table", "photo-table",
+    el("thead", "", el("tr", "", ...headers.map((title, i) => {
+      const th = el("th", i >= 2 ? "num" : "", title);
+      th.scope = "col";
+      return th;
+    }))),
+    el("tbody", "", ...rows));
+
+  const wrap = el("div", "table-wrap", table);
+  wrap.tabIndex = 0;
+  wrap.setAttribute("role", "region");
+  wrap.setAttribute("aria-label", "Фото за текущую неделю по сотрудникам");
+
+  return el("div", "card",
+    el("div", "stats",
+      stat(`Фото с субботы ${f.formatDate(week.since)}`, week.total_photos),
+      stat("Номеров разобрано", week.total_numbers),
+      stat("Фото сегодня", week.today_photos)),
+    wrap);
+}
+
+function renderPhotos(root, photos) {
+  if (!photos) return root.replaceChildren(noData());
+  root.replaceChildren(
+    renderPreviousWeek(photos.prev_week),
+    renderCurrentWeek(photos.current_week));
+}
+
+function renderChecks(root, checks) {
+  if (!checks || !checks.length) return root.replaceChildren(noData());
+  const items = checks.map((check) => {
+    const state = f.checkStatus(check.status);
+    return el("li", `card check ${state.level}`,
+      el("p", "check-name", check.check_name),
+      el("p", "", badge(state)),
+      el("p", "muted", f.formatHoursAgo(check.age_hours)));
+  });
+  // Возраст файлов посчитан на момент проверки, а не на сейчас — говорим об этом прямо.
+  root.replaceChildren(
+    el("p", "muted section-note", `Возраст файлов на момент проверки ${f.formatDateTime(f.latestCheckedAt(checks))}`),
+    el("ul", "checks", ...items));
+}
+
+function renderErrors(root, errors) {
+  root.hidden = !errors || !errors.length;
+  if (root.hidden) return root.replaceChildren();
+  root.replaceChildren(
+    el("p", "", "Ошибки при сборе данных:"),
+    el("ul", "", ...errors.map((text) => el("li", "", text))));
+}
+
+export function renderDashboard(data) {
+  const byId = (id) => document.getElementById(id);
+  byId("data-time").textContent = f.formatDataTime(data.generated_at);
+  renderSummary(byId("summary"), data);
+  renderBalances(byId("balances"), data.balances);
+  renderTasks(byId("tasks"), data.tasks, data.generated_at);
+  renderPhotos(byId("photos"), data.photos);
+  renderChecks(byId("checks"), data.night_checks);
+  renderErrors(byId("errors"), data.errors);
+}

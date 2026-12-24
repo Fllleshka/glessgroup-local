@@ -1,0 +1,234 @@
+{
+  "generated_at": "2026-12-24T15:30:00",
+  "tasks": [
+    {
+      "task_name": "Выгрузка 1С в базу",
+      "schedule_time": "00:00",
+      "started_at": "2026-12-24T00:00:02",
+      "finished_at": "2026-12-24T00:00:06",
+      "status": "error",
+      "details": null,
+      "error_message": "Файл с данными из 1С недоступен: STATUS_LOGON_FAILURE",
+      "overdue": false
+    },
+    {
+      "task_name": "Активация менеджеров call-центра",
+      "schedule_time": "00:30",
+      "started_at": "2026-12-24T00:30:02",
+      "finished_at": "2026-12-24T00:30:06",
+      "status": "ok",
+      "details": "Включено: 3 | Выключено: 1 | Нет в графике: 0 | Ошибок: 0",
+      "error_message": null,
+      "overdue": false
+    },
+    {
+      "task_name": "Схемы из каталога Mazda EPC",
+      "schedule_time": "00:45",
+      "started_at": "2026-12-24T00:45:02",
+      "finished_at": "2026-12-24T00:45:06",
+      "status": "ok",
+      "details": "Создано: 236 | Удалено: 0 | Не найдено: 13816 | Ошибок: 0",
+      "error_message": null,
+      "overdue": false
+    },
+    {
+      "task_name": "Обновление прайс-листа Дром",
+      "schedule_time": "01:00",
+      "started_at": "2026-12-24T01:00:02",
+      "finished_at": "2026-12-24T01:00:06",
+      "status": "ok",
+      "details": "В наличии: 12440 | Под заказ: 26850",
+      "error_message": null,
+      "overdue": false
+    },
+    {
+      "task_name": "Обновление прайс-листа Авито",
+      "schedule_time": "01:10",
+      "started_at": "2026-12-24T01:10:01",
+      "finished_at": "2026-12-24T01:10:05",
+      "status": "ok",
+      "details": "Позиций: 12434 | На исправление: 812",
+      "error_message": null,
+      "overdue": false
+    },
+    {
+      "task_name": "Обновление прайс-листа ВК",
+      "schedule_time": "01:20",
+      "started_at": "2026-12-24T01:20:01",
+      "finished_at": "2026-12-24T01:20:05",
+      "status": "ok",
+      "details": "Позиций: 10467",
+      "error_message": null,
+      "overdue": false
+    },
+    {
+      "task_name": "Обновление прайс-листа 2ГИС",
+      "schedule_time": "01:30",
+      "started_at": "2026-12-22T01:30:01",
+      "finished_at": "2026-12-22T01:30:05",
+      "status": "ok",
+      "details": "Позиций: 12440",
+      "error_message": null,
+      "overdue": true
+    },
+    {
+      "task_name": "Ночная проверка файлов",
+      "schedule_time": "02:00",
+      "started_at": "2026-12-24T02:00:02",
+      "finished_at": "2026-12-24T02:00:06",
+      "status": "ok",
+      "details": "Проверено: 7 | Не обновилось: 0",
+      "error_message": null,
+      "overdue": false
+    },
+    {
+      "task_name": "Проверка баланса Авито",
+      "schedule_time": "11:00",
+      "started_at": "2026-12-24T11:00:02",
+      "finished_at": "2026-12-24T11:00:06",
+      "status": "ok",
+      "details": "Баланс получен",
+      "error_message": null,
+      "overdue": false
+    },
+    {
+      "task_name": "Проверка баланса Дром",
+      "schedule_time": "11:05",
+      "started_at": "2026-12-24T11:05:01",
+      "finished_at": "2026-12-24T11:05:05",
+      "status": "ok",
+      "details": "Баланс получен",
+      "error_message": null,
+      "overdue": false
+    },
+    {
+      "task_name": "Проверка баланса Яндекс Директ",
+      "schedule_time": "11:10",
+      "started_at": "2026-12-24T11:10:01",
+      "finished_at": "2026-12-24T11:10:05",
+      "status": "ok",
+      "details": "Баланс получен",
+      "error_message": null,
+      "overdue": false
+    }
+  ],
+  "night_checks": [
+    {
+      "check_name": "Выгрузка 1С (tovar_out_new.xml)",
+      "status": "stale",
+      "age_hours": 49.5,
+      "checked_at": "2026-12-24T02:00:02"
+    },
+    {
+      "check_name": "drom_in_stock.xml",
+      "status": "ok",
+      "age_hours": 1.0,
+      "checked_at": "2026-12-24T02:00:02"
+    },
+    {
+      "check_name": "drom_on_request.xml",
+      "status": "ok",
+      "age_hours": 1.0,
+      "checked_at": "2026-12-24T02:00:02"
+    },
+    {
+      "check_name": "avito.xml",
+      "status": "ok",
+      "age_hours": 0.8,
+      "checked_at": "2026-12-24T02:00:02"
+    },
+    {
+      "check_name": "avito_tofix.xlsx",
+      "status": "ok",
+      "age_hours": 0.8,
+      "checked_at": "2026-12-24T02:00:02"
+    },
+    {
+      "check_name": "vkontakte.yml",
+      "status": "ok",
+      "age_hours": 0.7,
+      "checked_at": "2026-12-24T02:00:02"
+    },
+    {
+      "check_name": "2gis.xml",
+      "status": "ok",
+      "age_hours": 0.5,
+      "checked_at": "2026-12-24T02:00:02"
+    }
+  ],
+  "balances": null,
+  "photos": {
+    "prev_week": {
+      "label": "13.12–19.12.2026",
+      "total": 424,
+      "people": [
+        {
+          "person": "Иванов",
+          "photos": 164
+        },
+        {
+          "person": "Петров",
+          "photos": 121
+        },
+        {
+          "person": "Сидорова",
+          "photos": 87
+        },
+        {
+          "person": "Кузнецов",
+          "photos": 40
+        },
+        {
+          "person": "Неопределено",
+          "photos": 12
+        }
+      ]
+    },
+    "current_week": {
+      "since": "2026-12-20T00:00:00",
+      "total_photos": 238,
+      "total_numbers": 53,
+      "today_photos": 30,
+      "people": [
+        {
+          "person": "Иванов",
+          "week_photos": 96,
+          "week_numbers": 21,
+          "today_photos": 18,
+          "last_upload": "2026-12-24T15:12:00"
+        },
+        {
+          "person": "Петров",
+          "week_photos": 71,
+          "week_numbers": 16,
+          "today_photos": 0,
+          "last_upload": "2026-12-23T17:05:00"
+        },
+        {
+          "person": "Сидорова",
+          "week_photos": 58,
+          "week_numbers": 13,
+          "today_photos": 12,
+          "last_upload": "2026-12-24T14:10:00"
+        },
+        {
+          "person": "Кузнецов",
+          "week_photos": 9,
+          "week_numbers": 2,
+          "today_photos": 0,
+          "last_upload": "2026-12-22T11:30:00"
+        },
+        {
+          "person": "Неопределено",
+          "week_photos": 4,
+          "week_numbers": 1,
+          "today_photos": 0,
+          "last_upload": "2026-12-22T09:15:00"
+        }
+      ]
+    }
+  },
+  "errors": [
+    "balances: OperationalError: database is locked"
+  ]
+}
