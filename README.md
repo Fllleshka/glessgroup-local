@@ -42,12 +42,12 @@ node --test tests/
 ## Выкладка
 
 Сайт IIS раздаёт файлы прямо из рабочей копии git на сервере (`E:\glessgroup-local`).
-Служебные папки и файлы закрыты в `web.config`. Обновляет копию пайплайн при push в `master`.
+Служебные папки и файлы закрыты в `web.config`. Обновляет копию пайплайн при push в `main`.
 Внизу страницы — версия `1.<число коммитов>`: деплой пишет её в `version.txt`.
 
 ## Пайплайн
 
-`.github/workflows/deploy.yml`, запускается при push в `master` и вручную
+`.github/workflows/deploy.yml`, запускается при push в `main` и вручную
 (Actions → Deploy → Run workflow).
 
 | Job | Где | Что делает |

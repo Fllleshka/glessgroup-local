@@ -1,7 +1,7 @@
 # Деплой статического сайта local.gless.group на IIS (Windows Server 2022, сайт glesslocal).
 #
 # Запускается:
-#   - при push в master — после тестов и проверок;
+#   - при push в main — после тестов и проверок;
 #   - вручную: Actions → Deploy → Run workflow.
 #
 # Деплой выполняет self-hosted раннер на сервере (метка glesslocal).
@@ -14,7 +14,7 @@ name: Deploy
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
