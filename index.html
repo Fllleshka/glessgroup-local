@@ -22,6 +22,22 @@
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
+  <!-- Узкий баннер «поставьте на телефон». Показывает js/app.js; крестик прячет на 30 дней. -->
+  <div class="install-banner" id="install-banner" data-install hidden>
+    <a class="install-banner-link" data-target="auto" href="install/ios.html">
+      <svg class="install-banner-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v8M9 12l3 3 3-3"/></svg>
+      <span class="install-banner-text wide-text">Установите GlessGroup на телефон — открывается как приложение</span>
+      <span class="install-banner-text narrow-text">Установить на телефон</span>
+      <span class="install-banner-chevron" aria-hidden="true">›</span>
+    </a>
+    <div class="install-banner-link" data-target="choose">
+      <svg class="install-banner-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v8M9 12l3 3 3-3"/></svg>
+      <span class="install-banner-text wide-text">Установить на телефон:</span>
+      <span class="install-banner-text narrow-text">На телефон:</span>
+      <a href="install/ios.html">iPhone</a> · <a href="install/android.html">Android</a>
+    </div>
+    <button type="button" class="install-banner-close" id="install-dismiss" aria-label="Скрыть на 30 дней">✕</button>
+  </div>
   <div class="wrap">
     <header class="header" id="header">
       <div>
@@ -92,7 +108,14 @@
       <div class="errors" id="errors" hidden></div>
     </main>
 
-    <footer class="footer" id="version" hidden></footer>
+    <footer class="footer">
+      <p id="version" hidden></p>
+      <p class="install-link" data-install hidden>
+        <a data-target="auto" href="install/ios.html">Установить на телефон</a>
+        <span data-target="choose">Установить на телефон:
+          <a href="install/ios.html">iPhone</a> · <a href="install/android.html">Android</a></span>
+      </p>
+    </footer>
   </div>
 </body>
 </html>

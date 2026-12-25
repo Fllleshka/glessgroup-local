@@ -5,6 +5,7 @@ import {
   deleteSnapshot, offlineText, readSnapshot, saveSnapshot, swVersion, viewAfterLoad,
 } from "./offline.js";
 import { NO_SESSION_TEXT, loginErrorText } from "./session.js";
+import { DISMISS_KEY, installTarget, isStandalone, showInstallBanner } from "./install-target.js";
 
 const REFRESH_MS = 5 * 60 * 1000;
 
@@ -221,5 +222,38 @@ async function start() {
   }
 }
 
+// Баннер вверху и ссылка в подвале: в установленном приложении они не нужны.
+function setupInstall() {
+  const standalone = isStandalone(window);
+  if (standalone) return;
+  const target = installTarget(navigator.userAgent, navigator.maxTouchPoints);
+  for (const box of document.querySelectorAll("[data-install]")) {
+    const auto = box.querySelector('[data-target="auto"]');
+    const choose = box.querySelector('[data-target="choose"]');
+    auto.hidden = !target;
+    choose.hidden = Boolean(target);
+    if (target) auto.href = `install/${target}.html`;
+    box.hidden = false;
+  }
+
+  const installBanner = document.getElementById("install-banner");
+  let dismissedAt = null;
+  try {
+    dismissedAt = window.localStorage.getItem(DISMISS_KEY);
+  } catch (error) {
+    console.warn(error);
+  }
+  installBanner.hidden = !showInstallBanner({ standalone, dismissedAt, now: Date.now() });
+  document.getElementById("install-dismiss").addEventListener("click", () => {
+    installBanner.hidden = true;
+    try {
+      window.localStorage.setItem(DISMISS_KEY, String(Date.now()));
+    } catch (error) {
+      console.warn(error); // не запомнится — покажем в следующий раз
+    }
+  });
+}
+
+setupInstall();
 start();
 refresh();

@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14171b" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="format-detection" content="telephone=no">
+  <title>Установка на Android — GlessGroup</title>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="GlessGroup">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <!-- С манифестом значок, добавленный прямо с этой страницы, всё равно откроет панель (start_url). -->
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/install.css">
+  <script type="module" src="../js/install.js"></script>
+</head>
+<body>
+  <div class="wrap install">
+    <header class="install-header">
+      <img src="../icons/icon-192.png" alt="" width="64" height="64">
+      <h1>Установка на Android</h1>
+    </header>
+
+    <p class="card installed" id="installed" hidden>Приложение уже установлено ✅</p>
+
+    <div class="prompt-box" id="prompt-box" hidden>
+      <button type="button" class="button primary wide" id="prompt-install" hidden>Установить приложение</button>
+      <p class="status" id="prompt-status" role="status"></p>
+    </div>
+
+    <nav class="install-nav">
+      <a class="button" href="/">Открыть панель</a>
+      <a class="button" href="ios.html">У вас iPhone? →</a>
+    </nav>
+
+    <ol class="steps">
+      <li class="card step">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h2>Откройте сайт в Chrome</h2>
+        </div>
+          <p>Адрес: <a href="https://local.gless.group">https://local.gless.group</a></p>
+          <svg class="art" viewBox="0 0 240 150" role="img" aria-label="Адрес сайта в браузере Chrome">
+            <rect class="device" x="72" y="4" width="96" height="142" rx="16"/>
+            <rect class="notch" x="104" y="10" width="32" height="6" rx="3"/>
+            <rect class="field accent-line" x="80" y="26" width="80" height="22" rx="11"/>
+            <text class="small" x="120" y="40" text-anchor="middle">local.gless.group</text>
+            <rect class="muted-fill" x="86" y="62" width="68" height="8" rx="4"/>
+            <rect class="muted-fill" x="86" y="78" width="50" height="8" rx="4"/>
+            <circle class="ring" cx="120" cy="116" r="16"/>
+            <circle class="stroke" cx="120" cy="116" r="6"/>
+          </svg>
+      </li>
+      <li class="card step">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h2>Откройте меню ⋮</h2>
+        </div>
+          <p>Три точки вверху справа.</p>
+          <svg class="art" viewBox="0 0 240 150" role="img" aria-label="Меню из трёх точек вверху справа">
+            <rect class="device" x="72" y="4" width="96" height="142" rx="16"/>
+            <rect class="notch" x="104" y="10" width="32" height="6" rx="3"/>
+            <rect class="field" x="80" y="24" width="58" height="20" rx="10"/>
+            <circle class="ring" cx="153" cy="34" r="12"/>
+            <circle class="dot" cx="153" cy="27" r="2.4"/>
+            <circle class="dot" cx="153" cy="34" r="2.4"/>
+            <circle class="dot" cx="153" cy="41" r="2.4"/>
+            <rect class="muted-fill" x="86" y="62" width="68" height="8" rx="4"/>
+            <rect class="muted-fill" x="86" y="78" width="50" height="8" rx="4"/>
+          </svg>
+      </li>
+      <li class="card step">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">3</span>
+          <h2>Выберите «Установить приложение»</h2>
+        </div>
+          <p>На некоторых телефонах пункт называется «Добавить на главный экран».</p>
+          <svg class="art" viewBox="0 0 240 150" role="img" aria-label="Пункт меню «Установить приложение»">
+            <rect class="device" x="4" y="14" width="232" height="122" rx="14"/>
+            <rect class="muted-fill" x="20" y="32" width="120" height="8" rx="4"/>
+            <rect class="highlight" x="12" y="56" width="216" height="40" rx="10"/>
+            <path class="stroke" d="M32 66v16M25 76l7 7 7-7M24 88h16"/>
+            <text class="label" x="50" y="81">Установить приложение</text>
+            <rect class="muted-fill" x="20" y="112" width="96" height="8" rx="4"/>
+          </svg>
+      </li>
+      <li class="card step">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">4</span>
+          <h2>Подтвердите «Установить»</h2>
+        </div>
+          <svg class="art" viewBox="0 0 240 150" role="img" aria-label="Кнопка «Установить»">
+            <rect class="device" x="4" y="14" width="232" height="122" rx="14"/>
+            <text class="small" x="120" y="36" text-anchor="middle">Установить приложение?</text>
+            <image href="../icons/icon-192.png" x="20" y="48" width="44" height="44"/>
+            <text class="label" x="76" y="75">GlessGroup</text>
+            <rect class="highlight" x="122" y="100" width="102" height="28" rx="14"/>
+            <text class="label accent-text" x="173" y="119" text-anchor="middle">Установить</text>
+          </svg>
+      </li>
+      <li class="card step">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">5</span>
+          <h2>Откройте GlessGroup и войдите</h2>
+        </div>
+          <p>Нажмите на значок GlessGroup на экране телефона и введите логин и пароль.</p>
+          <svg class="art" viewBox="0 0 240 150" role="img" aria-label="Значок GlessGroup на экране телефона">
+            <rect class="device" x="72" y="4" width="96" height="142" rx="16"/>
+            <rect class="notch" x="104" y="10" width="32" height="6" rx="3"/>
+            <rect class="muted-fill" x="83" y="28" width="22" height="22" rx="6"/>
+            <rect class="muted-fill" x="109" y="28" width="22" height="22" rx="6"/>
+            <rect class="muted-fill" x="135" y="28" width="22" height="22" rx="6"/>
+            <rect class="muted-fill" x="83" y="62" width="22" height="22" rx="6"/>
+            <rect class="muted-fill" x="135" y="62" width="22" height="22" rx="6"/>
+            <rect class="muted-fill" x="83" y="96" width="22" height="22" rx="6"/>
+            <rect class="muted-fill" x="109" y="96" width="22" height="22" rx="6"/>
+            <rect class="muted-fill" x="135" y="96" width="22" height="22" rx="6"/>
+            <circle class="ring" cx="120" cy="73" r="19"/>
+            <image href="../icons/icon-192.png" x="108" y="61" width="24" height="24"/>
+            <text class="small" x="120" y="132" text-anchor="middle">GlessGroup</text>
+          </svg>
+      </li>
+    </ol>
+
+    <nav class="install-nav">
+      <a class="button" href="/">Открыть панель</a>
+    </nav>
+  </div>
+</body>
+</html>

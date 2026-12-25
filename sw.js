@@ -8,6 +8,11 @@ const CACHE = PREFIX + (new URL(self.location.href).searchParams.get("v") || "de
 const SHELL = [
   "./",
   "index.html",
+  "install/ios.html",
+  "install/android.html",
+  "css/install.css",
+  "js/install.js",
+  "js/install-target.js",
   "manifest.webmanifest",
   "css/dashboard.css",
   "js/api.js",

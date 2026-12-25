@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f5f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14171b" media="(prefers-color-scheme: dark)">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="format-detection" content="telephone=no">
+  <title>Установка на iPhone и iPad — GlessGroup</title>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="GlessGroup">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <!-- С манифестом значок, добавленный прямо с этой страницы, всё равно откроет панель (start_url). -->
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/install.css">
+  <script type="module" src="../js/install.js"></script>
+</head>
+<body>
+  <div class="wrap install">
+    <header class="install-header">
+      <img src="../icons/icon-192.png" alt="" width="64" height="64">
+      <h1>Установка на iPhone и iPad</h1>
+    </header>
+
+    <p class="card installed" id="installed" hidden>Приложение уже установлено ✅</p>
+
+    <nav class="install-nav">
+      <a class="button" href="/">Открыть панель</a>
+      <a class="button" href="android.html">У вас Android? →</a>
+    </nav>
+
+    <ol class="steps">
+      <li class="card step">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h2>Откройте сайт в Safari</h2>
+        </div>
+          <p>Адрес: <a href="https://local.gless.group">https://local.gless.group</a></p>
+          <p>Если он открыт в другом браузере (например, внутри Telegram), скопируйте адрес и откройте его в Safari.</p>
+          <button type="button" class="button wide" id="copy">Скопировать адрес</button>
+          <p class="status" id="copy-status" role="status"></p>
+          <svg class="art" viewBox="0 0 240 150" role="img" aria-label="Адрес сайта в браузере Safari">
+            <rect class="device" x="72" y="4" width="96" height="142" rx="16"/>
+            <rect class="notch" x="104" y="10" width="32" height="6" rx="3"/>
+            <rect class="field accent-line" x="80" y="26" width="80" height="22" rx="11"/>
+            <text class="small" x="120" y="40" text-anchor="middle">local.gless.group</text>
+            <rect class="muted-fill" x="86" y="62" width="68" height="8" rx="4"/>
+            <rect class="muted-fill" x="86" y="78" width="50" height="8" rx="4"/>
+            <circle class="ring" cx="120" cy="120" r="14"/>
+            <path class="stroke" d="M126 114l-4 10-10 4 4-10z"/>
+          </svg>
+      </li>
+      <li class="card step">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h2>Нажмите «Поделиться»</h2>
+        </div>
+          <p>На iPhone кнопка внизу экрана, на iPad — вверху справа.</p>
+          <p><span class="muted">Если кнопки не видно, сначала нажмите «•••» рядом с адресом.</span></p>
+          <svg class="art" viewBox="0 0 240 150" role="img" aria-label="Значок «Поделиться»: квадрат со стрелкой вверх">
+            <rect class="device" x="72" y="4" width="96" height="142" rx="16"/>
+            <rect class="notch" x="104" y="10" width="32" height="6" rx="3"/>
+            <rect class="muted-fill" x="86" y="30" width="68" height="8" rx="4"/>
+            <rect class="muted-fill" x="86" y="46" width="50" height="8" rx="4"/>
+            <line class="line" x1="72" y1="100" x2="168" y2="100"/>
+            <circle class="ring" cx="120" cy="122" r="18"/>
+            <path class="stroke" d="M114 118h-4v16h20v-16h-4M120 128v-19M114 115l6-6 6 6"/>
+          </svg>
+      </li>
+      <li class="card step">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">3</span>
+          <h2>Выберите «На экран «Домой»»</h2>
+        </div>
+          <p>Для этого пролистайте список вниз.</p>
+          <svg class="art" viewBox="0 0 240 150" role="img" aria-label="Строка меню «На экран «Домой»» со значком плюс">
+            <rect class="device" x="4" y="14" width="232" height="122" rx="14"/>
+            <rect class="muted-fill" x="20" y="32" width="120" height="8" rx="4"/>
+            <rect class="highlight" x="12" y="56" width="216" height="40" rx="10"/>
+            <text class="label" x="24" y="81">На экран «Домой»</text>
+            <rect class="stroke" x="192" y="65" width="22" height="22" rx="6"/>
+            <path class="stroke" d="M203 70v12M197 76h12"/>
+            <rect class="muted-fill" x="20" y="112" width="96" height="8" rx="4"/>
+          </svg>
+      </li>
+      <li class="card step">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">4</span>
+          <h2>Нажмите «Добавить»</h2>
+        </div>
+          <p>Кнопка вверху окна.</p>
+          <svg class="art" viewBox="0 0 240 150" role="img" aria-label="Кнопка «Добавить»">
+            <rect class="device" x="4" y="14" width="232" height="122" rx="14"/>
+            <text class="small" x="120" y="36" text-anchor="middle">На экран «Домой»</text>
+            <image href="../icons/icon-192.png" x="20" y="48" width="44" height="44"/>
+            <text class="label" x="76" y="75">GlessGroup</text>
+            <rect class="highlight" x="132" y="100" width="92" height="28" rx="14"/>
+            <text class="label accent-text" x="178" y="119" text-anchor="middle">Добавить</text>
+          </svg>
+      </li>
+      <li class="card step">
+        <div class="step-head">
+          <span class="step-num" aria-hidden="true">5</span>
+          <h2>Откройте GlessGroup и войдите</h2>
+        </div>
+          <p>Нажмите на значок GlessGroup на экране «Домой» и введите логин и пароль. Это нужно один раз: вход держится 180 дней.</p>
+          <svg class="art" viewBox="0 0 240 150" role="img" aria-label="Значок GlessGroup на экране телефона">
+            <rect class="device" x="72" y="4" width="96" height="142" rx="16"/>
+            <rect class="notch" x="104" y="10" width="32" height="6" rx="3"/>
+            <rect class="muted-fill" x="83" y="28" width="22" height="22" rx="6"/>
+            <rect class="muted-fill" x="109" y="28" width="22" height="22" rx="6"/>
+            <rect class="muted-fill" x="135" y="28" width="22" height="22" rx="6"/>
+            <rect class="muted-fill" x="83" y="62" width="22" height="22" rx="6"/>
+            <rect class="muted-fill" x="135" y="62" width="22" height="22" rx="6"/>
+            <rect class="muted-fill" x="83" y="96" width="22" height="22" rx="6"/>
+            <rect class="muted-fill" x="109" y="96" width="22" height="22" rx="6"/>
+            <rect class="muted-fill" x="135" y="96" width="22" height="22" rx="6"/>
+            <circle class="ring" cx="120" cy="73" r="19"/>
+            <image href="../icons/icon-192.png" x="108" y="61" width="24" height="24"/>
+            <text class="small" x="120" y="132" text-anchor="middle">GlessGroup</text>
+          </svg>
+      </li>
+    </ol>
+
+    <p class="card note">В приложении нужно войти заново, даже если вы уже входили в Safari — это нормально.</p>
+
+    <nav class="install-nav">
+      <a class="button" href="/">Открыть панель</a>
+    </nav>
+  </div>
+</body>
+</html>
