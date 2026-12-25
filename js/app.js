@@ -5,6 +5,7 @@ import {
   deleteSnapshot, offlineText, readSnapshot, saveSnapshot, swVersion, viewAfterLoad,
 } from "./offline.js";
 import { NO_SESSION_TEXT, loginErrorText } from "./session.js";
+import { createPushPanel } from "./push-panel.js";
 import { DISMISS_KEY, installTarget, isStandalone, showInstallBanner } from "./install-target.js";
 
 const REFRESH_MS = 5 * 60 * 1000;
@@ -22,6 +23,12 @@ const loginButton = document.getElementById("login-submit");
 const userBox = document.getElementById("user");
 const userName = document.getElementById("user-name");
 const logoutButton = document.getElementById("logout");
+
+const push = createPushPanel({
+  button: document.getElementById("push-toggle"),
+  panel: document.getElementById("push-panel"),
+  onUnauthorized: () => showLogin(),
+});
 
 let loading = false;
 let lastAttempt = 0;
@@ -51,6 +58,7 @@ function showLogin(message = "") {
   session += 1;
   clearTimeout(timer);
   setRefreshing(false);
+  push.reset();
   clearDashboard();
   // Выход или конец сессии: на устройстве не должно остаться данных.
   deleteSnapshot(storage());
@@ -175,6 +183,7 @@ loginForm.addEventListener("submit", async (event) => {
 logoutButton.addEventListener("click", async () => {
   logoutButton.disabled = true;
   try {
+    await push.beforeLogout(); // пока сессия жива
     await logout();
     showLogin();
   } catch (error) {

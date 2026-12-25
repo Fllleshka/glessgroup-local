@@ -80,3 +80,14 @@ export function logout() {
 export function loadMe() {
   return api("auth/me");
 }
+
+const postJson = (path, body) => api(path, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: body && JSON.stringify(body),
+});
+
+export const loadPushKey = () => api("push/public-key");
+export const subscribePush = (subscription) => postJson("push/subscribe", subscription);
+export const unsubscribePush = (endpoint) => postJson("push/unsubscribe", { endpoint });
+export const sendTestPush = () => postJson("push/test");

@@ -20,6 +20,8 @@ const SHELL = [
   "js/config.js",
   "js/format.js",
   "js/offline.js",
+  "js/push.js",
+  "js/push-panel.js",
   "js/render.js",
   "js/session.js",
   "icons/favicon.svg",
@@ -77,4 +79,65 @@ self.addEventListener("fetch", (event) => {
   const key = url.origin + url.pathname; // без ?sample=1 и прочих параметров
   if (!SHELL_URLS.has(key)) return;
   event.respondWith(networkFirst(request, key));
+});
+
+// Уведомления Web Push. Подписка принадлежит регистрации с областью "/" и переживает обновления sw.js.
+function readPush(data) {
+  let message;
+  try {
+    message = data.json();
+  } catch {
+    let text = "";
+    try {
+      text = data.text();
+    } catch {
+      // Данных нет совсем.
+    }
+    message = { body: text };
+  }
+  const text = (value) => (typeof value === "string" ? value : "");
+  return {
+    title: text(message?.title) || "GlessGroup",
+    body: text(message?.body) || "Новое уведомление",
+    // Без tag показ с renotify бросает исключение.
+    tag: text(message?.tag) || "glessgroup",
+    url: text(message?.url) || "/",
+  };
+}
+
+// Уведомление показываем на любой push: иначе iPhone отзывает подписку.
+self.addEventListener("push", (event) => {
+  const { title, body, tag, url } = readPush(event.data);
+  event.waitUntil(self.registration.showNotification(title, {
+    body,
+    tag,
+    data: { url },
+    icon: "/icons/icon-192.png",
+    badge: "/icons/icon-192.png",
+    renotify: true,
+  }));
+});
+
+async function openFromNotification(path) {
+  const url = new URL(path || "/", self.location.origin);
+  // Открытую панель переиспользуем только для своих адресов, чужие — в новом окне.
+  if (url.origin === self.location.origin) {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const client = windows.find((item) => new URL(item.url).origin === self.location.origin);
+    if (client) {
+      try {
+        const focused = await client.focus();
+        if (focused.url !== url.href) await focused.navigate(url.href);
+        return;
+      } catch (error) {
+        console.warn(error); // этим окном service worker не управляет — откроем новое
+      }
+    }
+  }
+  await self.clients.openWindow(url.href);
+}
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(openFromNotification(event.notification.data?.url));
 });

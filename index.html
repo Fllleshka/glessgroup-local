@@ -47,11 +47,15 @@
       <div class="header-actions">
         <div class="user" id="user" hidden>
           <span class="muted" id="user-name"></span>
+          <button type="button" class="button" id="push-toggle" aria-controls="push-panel" aria-expanded="false">Уведомления</button>
           <button type="button" class="button" id="logout">Выйти</button>
         </div>
         <button type="button" class="button" id="refresh">Обновить</button>
       </div>
     </header>
+
+    <!-- Уведомления на это устройство; содержимое строит js/push-panel.js. -->
+    <section class="card push-panel" id="push-panel" aria-label="Уведомления" aria-live="polite" hidden></section>
 
     <!-- Настоящая форма, чтобы iOS и Chrome предлагали сохранить пароль. Отправляет js/app.js. -->
     <div class="login" id="login-view" hidden>
