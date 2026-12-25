@@ -112,7 +112,8 @@ function groupThousands(text) {
 export function detailsText(details) {
   if (!details) return "";
   const line = details.split("|").map((part) => part.trim()).filter(Boolean).join(" · ");
-  return groupThousands(line);
+  // «метка: число» не должна разрываться переносом строки.
+  return groupThousands(line).replace(/: (?=[\d+\u2212])/g, `:${NBSP}`);
 }
 
 // Сначала задачи со временем «ЧЧ:ММ» по возрастанию, затем остальные.
