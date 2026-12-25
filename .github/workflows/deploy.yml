@@ -63,6 +63,7 @@ jobs:
           python-version: '3.13'
       - name: Синтаксис JavaScript
         run: |
+          node --check sw.js || exit 1
           find js tests -name '*.js' -o -name '*.mjs' | while read -r file; do
             node --check "$file" || exit 1
           done

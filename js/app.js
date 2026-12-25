@@ -1,7 +1,10 @@
 // Точка входа: вход, загрузка, отрисовка, автообновление.
 import { SAMPLE, loadDashboard, loadMe, login, logout } from "./api.js";
 import { clearDashboard, renderDashboard } from "./render.js";
-import { NO_SESSION_TEXT, loginErrorText, nextView } from "./session.js";
+import {
+  deleteSnapshot, offlineText, readSnapshot, saveSnapshot, swVersion, viewAfterLoad,
+} from "./offline.js";
+import { NO_SESSION_TEXT, loginErrorText } from "./session.js";
 
 const REFRESH_MS = 5 * 60 * 1000;
 
@@ -24,6 +27,17 @@ let lastAttempt = 0;
 let timer = null;
 // Растёт при каждом показе формы входа: ответы на запросы прошлой сессии отбрасываются.
 let session = 0;
+// generated_at данных, которые сейчас на странице.
+let shownAt = "";
+
+// Само обращение к localStorage тоже может бросить исключение.
+function storage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 function setRefreshing(value) {
   loading = value;
@@ -37,6 +51,9 @@ function showLogin(message = "") {
   clearTimeout(timer);
   setRefreshing(false);
   clearDashboard();
+  // Выход или конец сессии: на устройстве не должно остаться данных.
+  deleteSnapshot(storage());
+  shownAt = "";
   content.hidden = true;
   banner.hidden = true;
   header.hidden = true;
@@ -69,6 +86,24 @@ async function showUser() {
   }
 }
 
+// Нет связи: оставляем то, что на экране, а после нового запуска показываем снимок.
+function showOffline(snapshot) {
+  if (!shownAt) {
+    try {
+      renderDashboard(snapshot.data);
+    } catch (error) {
+      console.warn(error); // снимок от другой версии панели
+      deleteSnapshot(storage());
+      clearDashboard();
+      return false;
+    }
+    shownAt = snapshot.generated_at;
+    content.hidden = false;
+  }
+  showError(offlineText(shownAt));
+  return true;
+}
+
 function showError(message) {
   bannerText.textContent = message;
   banner.hidden = false;
@@ -85,22 +120,26 @@ async function refresh({ afterLogin = false } = {}) {
     result = { ok: true, data: await loadDashboard() };
     if (current !== session) return;
     renderDashboard(result.data);
+    shownAt = result.data.generated_at;
+    saveSnapshot(storage(), result.data, SAMPLE);
   } catch (error) {
     result = error;
   }
   if (current !== session) return;
   setRefreshing(false);
 
-  const view = SAMPLE && !result.ok ? "error" : nextView(result);
+  const snapshot = SAMPLE || result.ok ? null : readSnapshot(storage());
+  let view = viewAfterLoad(result, snapshot, SAMPLE);
   if (view === "login") {
     showLogin(afterLogin ? NO_SESSION_TEXT : "");
     return;
   }
+  if (view === "snapshot" && !showOffline(snapshot)) view = "error";
   if (view === "dashboard") {
     content.hidden = false;
     banner.hidden = true;
     if (!SAMPLE) showUser();
-  } else {
+  } else if (view === "error") {
     console.warn(result);
     // Если данные уже показаны, оставляем их и предупреждаем.
     const stale = content.hidden ? "" : " Показаны прежние данные.";
@@ -149,25 +188,38 @@ logoutButton.addEventListener("click", async () => {
 refreshButton.addEventListener("click", () => refresh());
 document.getElementById("retry").addEventListener("click", () => refresh());
 
+window.addEventListener("online", () => refresh());
+
 // iPhone замораживает таймеры в фоне: при возвращении на страницу обновляем, если пора.
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && Date.now() - lastAttempt >= REFRESH_MS) refresh();
 });
 
-// Версию пишет деплой в version.txt. На своём компьютере файла нет — тогда ничего не показываем.
-async function showVersion() {
+// Версию пишет деплой в version.txt: она идёт в подвал и в имя кэша service worker.
+// На своём компьютере файла нет — тогда подвала нет, а версия кэша "dev".
+async function loadVersion() {
   try {
     const response = await fetch("version.txt", { cache: "no-store" });
-    if (!response.ok) return;
-    const version = (await response.text()).trim();
-    if (!/^\d+(\.\d+)+$/.test(version)) return;
-    const footer = document.getElementById("version");
-    footer.textContent = `Версия ${version}`;
-    footer.hidden = false;
+    return swVersion(response.status, await response.text());
   } catch {
-    // Версия не обязательна.
+    return null; // нет связи: прежний service worker остаётся
   }
 }
 
-showVersion();
+async function start() {
+  const version = await loadVersion();
+  if (!version) return;
+  if (version !== "dev") {
+    const footer = document.getElementById("version");
+    footer.textContent = `Версия ${version}`;
+    footer.hidden = false;
+  }
+  try {
+    await navigator.serviceWorker?.register(`/sw.js?v=${version}`);
+  } catch (error) {
+    console.warn(error); // без service worker панель работает как обычный сайт
+  }
+}
+
+start();
 refresh();

@@ -6,7 +6,8 @@ const TIMEOUT_MS = 20000;
 
 export const SAMPLE = isSampleMode(window.location.search, USE_SAMPLE);
 
-// Ошибка с понятным русским текстом. status и detail есть, только если сервер ответил ошибкой.
+// Ошибка с понятным русским текстом. status и detail есть, только если сервер ответил ошибкой,
+// network — только если ответа не было вовсе.
 export class ApiError extends Error {
   constructor(message, status, detail) {
     super(message);
@@ -18,6 +19,10 @@ export class ApiError extends Error {
 function sampleUrl() {
   const name = new URLSearchParams(window.location.search).get("sample");
   return name === "errors" ? "data/sample-errors.json" : "data/sample.json";
+}
+
+function noResponse(message) {
+  return Object.assign(new ApiError(message), { network: true });
 }
 
 async function request(url, options = {}) {
@@ -39,9 +44,9 @@ async function request(url, options = {}) {
     }
     return response.status === 204 ? null : await response.json();
   } catch (error) {
-    if (error.name === "AbortError") throw new ApiError("Сервер не ответил вовремя.");
+    if (error.name === "AbortError") throw noResponse("Сервер не ответил вовремя.");
     if (error instanceof SyntaxError) throw new ApiError("Сервер прислал повреждённые данные.");
-    if (error instanceof TypeError) throw new ApiError("Нет связи с сервером.");
+    if (error instanceof TypeError) throw noResponse("Нет связи с сервером.");
     throw error;
   } finally {
     clearTimeout(timer);

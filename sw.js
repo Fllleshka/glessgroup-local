@@ -1,0 +1,75 @@
+// Service worker: установка на телефон и открытие панели без связи.
+// Версия приходит в адресе (sw.js?v=1.42): после деплоя адрес меняется, ставится новый кэш.
+
+const PREFIX = "gless-shell-";
+const CACHE = PREFIX + (new URL(self.location.href).searchParams.get("v") || "dev");
+
+// Оболочка приложения — только свои файлы. Данных панели здесь нет.
+const SHELL = [
+  "./",
+  "index.html",
+  "manifest.webmanifest",
+  "css/dashboard.css",
+  "js/api.js",
+  "js/app.js",
+  "js/config.js",
+  "js/format.js",
+  "js/offline.js",
+  "js/render.js",
+  "js/session.js",
+  "icons/favicon.svg",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+  "icons/icon-maskable-512.png",
+  "icons/apple-touch-icon.png",
+];
+const SHELL_URLS = new Set(SHELL.map((path) => new URL(path, self.location.href).href));
+
+self.addEventListener("install", (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // reload — мимо HTTP-кэша браузера, чтобы не положить файлы прошлой версии.
+    await cache.addAll([...SHELL_URLS].map((url) => new Request(url, { cache: "reload" })));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    await Promise.all(names
+      .filter((name) => name.startsWith(PREFIX) && name !== CACHE)
+      .map((name) => caches.delete(name)));
+    await self.clients.claim();
+  })());
+});
+
+// Сначала сеть: со связью всегда свежие файлы. Кэш — только когда сеть не отвечает.
+async function networkFirst(request, key) {
+  let response;
+  try {
+    response = await fetch(request);
+  } catch {
+    const cached = await caches.match(key, { cacheName: CACHE, ignoreVary: true });
+    return cached || Response.error();
+  }
+  if (response.ok) {
+    try {
+      const cache = await caches.open(CACHE);
+      await cache.put(key, response.clone());
+    } catch (error) {
+      console.warn(error); // кэш переполнен или недоступен — ответ всё равно отдаём
+    }
+  }
+  return response;
+}
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  const url = new URL(request.url);
+  // Чужие адреса, в том числе API с cookie, не перехватываем и не кэшируем.
+  if (request.method !== "GET" || url.origin !== self.location.origin) return;
+  const key = url.origin + url.pathname; // без ?sample=1 и прочих параметров
+  if (!SHELL_URLS.has(key)) return;
+  event.respondWith(networkFirst(request, key));
+});
