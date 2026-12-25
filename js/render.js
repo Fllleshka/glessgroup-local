@@ -98,24 +98,39 @@ function renderCurrentWeek(week) {
   const max = Math.max(0, ...people.map((p) => p.week_photos));
   const headers = ["Сотрудник", "За неделю", "Номеров", "Сегодня", "Последняя загрузка"];
 
+  // Роли заданы явно: на телефоне CSS меняет display, и без них часть браузеров теряет таблицу.
+  const withRole = (node, role) => {
+    node.setAttribute("role", role);
+    return node;
+  };
+  // Подпись вместо скрытой шапки, только для узкого экрана. Скринридер берёт название из шапки.
+  const label = (text) => {
+    const node = el("span", "cell-label", text);
+    node.setAttribute("aria-hidden", "true");
+    return node;
+  };
+  const cell = (className, ...children) => withRole(el("td", className, ...children), "cell");
+
   const rows = people.map((p) => {
-    const name = el("th", f.isUnknownPerson(p.person) ? "muted" : "", p.person);
+    const unknown = f.isUnknownPerson(p.person);
+    const name = withRole(el("th", unknown ? "muted" : "", p.person), "rowheader");
     name.scope = "row";
-    return el("tr", "",
+    return withRole(el("tr", unknown ? "unknown" : "",
       name,
-      el("td", "", el("div", "bar-cell", barTrack(p.week_photos, max), el("span", "bar-value", f.formatNumber(p.week_photos)))),
-      el("td", "num", f.formatNumber(p.week_numbers)),
-      el("td", p.today_photos ? "num" : "num muted", f.formatToday(p.today_photos)),
-      el("td", "num muted", f.formatDateTime(p.last_upload)));
+      cell("week", el("div", "bar-cell", barTrack(p.week_photos, max), el("span", "bar-value", f.formatNumber(p.week_photos)))),
+      cell("num", label("номеров "), f.formatNumber(p.week_numbers)),
+      cell(p.today_photos ? "num" : "num muted", label("сегодня "), f.formatToday(p.today_photos)),
+      cell("num muted", label("последняя "), f.formatDateTime(p.last_upload))), "row");
   });
 
-  const table = el("table", "photo-table",
-    el("thead", "", el("tr", "", ...headers.map((title, i) => {
-      const th = el("th", i >= 2 ? "num" : "", title);
-      th.scope = "col";
-      return th;
-    }))),
-    el("tbody", "", ...rows));
+  const head = el("tr", "", ...headers.map((title, i) => {
+    const th = withRole(el("th", i >= 2 ? "num" : "", title), "columnheader");
+    th.scope = "col";
+    return th;
+  }));
+  const table = withRole(el("table", "photo-table",
+    withRole(el("thead", "", withRole(head, "row")), "rowgroup"),
+    withRole(el("tbody", "", ...rows), "rowgroup")), "table");
 
   const wrap = el("div", "table-wrap", table);
   wrap.tabIndex = 0;

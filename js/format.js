@@ -99,9 +99,20 @@ export function latestCheckedAt(checks) {
   return checks.reduce((max, c) => (c.checked_at > max ? c.checked_at : max), "");
 }
 
+// Отдельно стоящее целое от 4 цифр. Части дат, времени, версий, дробей и имён файлов
+// не подходят: рядом с ними буква, цифра или разделитель, за которым идёт ещё что-то.
+// Точка или запятая в конце фразы разбиению не мешает.
+const BIG_INTEGER_RE = /(?<![\p{L}\p{N}_.,:\-/])\d{4,}(?![\p{L}\p{N}_]|[.,:\-/][\p{L}\p{N}_])/gu;
+
+// "39205" -> "39 205" (узкий неразрывный пробел между тысячами).
+function groupThousands(text) {
+  return text.replace(BIG_INTEGER_RE, (digits) => digits.replace(/\B(?=(\d{3})+$)/g, "\u202f"));
+}
+
 export function detailsText(details) {
   if (!details) return "";
-  return details.split("|").map((part) => part.trim()).filter(Boolean).join(" · ");
+  const line = details.split("|").map((part) => part.trim()).filter(Boolean).join(" · ");
+  return groupThousands(line);
 }
 
 // Сначала задачи со временем «ЧЧ:ММ» по возрастанию, затем остальные.
