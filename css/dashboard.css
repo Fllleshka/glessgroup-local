@@ -185,7 +185,7 @@ h2 { font-size: 16px; margin: 24px 0 8px; }
 .cell-label { display: none; }
 
 /* На телефоне строка таблицы — блок: фамилия и число за неделю, полоска, мелкая строка. */
-@media (max-width: 559.98px) {
+@media (max-width: 639.98px) {
   .table-wrap { overflow-x: visible; }
   .photo-table, .photo-table tbody { display: block; }
   .photo-table { min-width: 0; }
@@ -199,8 +199,8 @@ h2 { font-size: 16px; margin: 24px 0 8px; }
   /* Число встаёт справа в строке с фамилией, полоска занимает всю ширину. */
   .week .bar-value { position: absolute; top: 8px; right: 0; }
   .week .bar-track { max-width: none; }
-  .photo-table td.num { display: inline-block; font-size: 12px; color: var(--text-muted); }
-  .photo-table td.num:not(:last-child)::after { content: "·"; content: "·" / ""; margin: 0 3px; }
+  /* Мелкая строка: части разделены отступом, чтобы при переносе не висел разделитель. */
+  .photo-table td.num { display: inline-block; margin-right: 10px; font-size: 12px; color: var(--text-muted); }
   .cell-label { display: inline; white-space: pre; }
   .photo-table tr.unknown { color: var(--text-muted); }
   .photo-table tr.unknown .bar { background: var(--text-muted); opacity: .45; }

@@ -104,9 +104,9 @@ export function latestCheckedAt(checks) {
 // Точка или запятая в конце фразы разбиению не мешает.
 const BIG_INTEGER_RE = /(?<![\p{L}\p{N}_.,:\-/])\d{4,}(?![\p{L}\p{N}_]|[.,:\-/][\p{L}\p{N}_])/gu;
 
-// "39205" -> "39 205" (узкий неразрывный пробел между тысячами).
+// "39205" -> "39 205" (неразрывный пробел, как у Intl ru-RU).
 function groupThousands(text) {
-  return text.replace(BIG_INTEGER_RE, (digits) => digits.replace(/\B(?=(\d{3})+$)/g, "\u202f"));
+  return text.replace(BIG_INTEGER_RE, (digits) => digits.replace(/\B(?=(\d{3})+$)/g, NBSP));
 }
 
 export function detailsText(details) {
