@@ -66,10 +66,8 @@ ul { list-style: none; }
 
 .header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--gap); margin-bottom: var(--gap); }
 .header > :first-child { flex: 1 1 220px; }
-.header-actions { margin-left: auto; }
 h1 { font-size: 20px; line-height: 1.25; }
 h2 { font-size: 16px; margin: 24px 0 8px; }
-.header-actions, .user { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
 .header-time, .muted, .no-data { color: var(--text-muted); }
 .muted { font-size: 13px; }
 
@@ -85,6 +83,31 @@ h2 { font-size: 16px; margin: 24px 0 8px; }
   cursor: pointer;
 }
 .button:disabled { opacity: .6; cursor: default; }
+
+/* Кнопки шапки: всегда одна строка, лишнее листается вбок.
+   Отступ 3px (и обратный margin) — чтобы прокрутка не обрезала рамку фокуса. */
+.toolbar {
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 8px;
+  min-width: 0; max-width: calc(100% + 6px); margin: -3px -3px -3px auto; padding: 3px;
+  overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity; scroll-padding-inline: 3px; scrollbar-width: none;
+  --fade-left: 0px; --fade-right: 0px;
+}
+.toolbar::-webkit-scrollbar { display: none; }
+.toolbar.fade-left { --fade-left: 32px; }
+.toolbar.fade-right { --fade-right: 32px; }
+.toolbar.fade-left, .toolbar.fade-right {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade-left), #000 calc(100% - var(--fade-right)), transparent);
+}
+.chip { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px; white-space: nowrap; scroll-snap-align: start; }
+.user-chip { display: inline-block; max-width: 200px; overflow: hidden; text-overflow: ellipsis; line-height: 34px; font-size: 13px; color: var(--text-muted); border: 1px solid var(--line); border-radius: var(--radius); }
+.user-chip:empty { display: none; }
+.chip-icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+/* На телефоне строка под заголовком, от левого края. */
+@media (max-width: 639.98px) {
+  .toolbar { flex: 1 0 calc(100% + 6px); margin-left: -3px; }
+}
 
 .push-panel { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: var(--gap); }
 .push-actions { display: flex; flex-wrap: wrap; gap: 8px; }

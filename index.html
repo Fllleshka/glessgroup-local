@@ -44,13 +44,15 @@
         <h1>GlessGroup — панель руководителя</h1>
         <p class="header-time" id="data-time">Загрузка…</p>
       </div>
-      <div class="header-actions">
-        <div class="user" id="user" hidden>
-          <span class="muted" id="user-name"></span>
-          <button type="button" class="button" id="push-toggle" aria-controls="push-panel" aria-expanded="false">Уведомления</button>
-          <button type="button" class="button" id="logout">Выйти</button>
-        </div>
-        <button type="button" class="button" id="refresh">Обновить</button>
+      <!-- Одна строка; не помещается — листается вбок (js/toolbar.js затеняет край). -->
+      <div class="toolbar" id="toolbar">
+        <span class="chip user-chip" id="user-name" data-user hidden></span>
+        <button type="button" class="button chip" id="push-toggle" aria-controls="push-panel" aria-expanded="false" data-user hidden>
+          <svg class="chip-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 8 2 8H4s2-2 2-8M10 21h4"/></svg>
+          Уведомления
+        </button>
+        <button type="button" class="button chip" id="refresh">Обновить</button>
+        <button type="button" class="button chip" id="logout" data-user hidden>Выйти</button>
       </div>
     </header>
 

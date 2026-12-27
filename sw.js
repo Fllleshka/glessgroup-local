@@ -24,6 +24,7 @@ const SHELL = [
   "js/push-panel.js",
   "js/render.js",
   "js/session.js",
+  "js/toolbar.js",
   "icons/favicon.svg",
   "icons/icon-192.png",
   "icons/icon-512.png",

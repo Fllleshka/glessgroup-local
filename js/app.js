@@ -6,6 +6,7 @@ import {
 } from "./offline.js";
 import { NO_SESSION_TEXT, loginErrorText } from "./session.js";
 import { createPushPanel } from "./push-panel.js";
+import { watchToolbar } from "./toolbar.js";
 import { DISMISS_KEY, installTarget, isStandalone, showInstallBanner } from "./install-target.js";
 
 const REFRESH_MS = 5 * 60 * 1000;
@@ -20,9 +21,11 @@ const loginView = document.getElementById("login-view");
 const loginForm = document.getElementById("login-form");
 const loginError = document.getElementById("login-error");
 const loginButton = document.getElementById("login-submit");
-const userBox = document.getElementById("user");
+// Имя, «Уведомления» и «Выйти» — только после входа.
+const userItems = document.querySelectorAll("[data-user]");
 const userName = document.getElementById("user-name");
 const logoutButton = document.getElementById("logout");
+const toolbar = document.getElementById("toolbar");
 
 const push = createPushPanel({
   button: document.getElementById("push-toggle"),
@@ -66,7 +69,7 @@ function showLogin(message = "") {
   content.hidden = true;
   banner.hidden = true;
   header.hidden = true;
-  userBox.hidden = true;
+  for (const item of userItems) item.hidden = true;
   userName.textContent = "";
   dataTime.textContent = "Загрузка…";
   loginForm.elements.password.value = "";
@@ -82,12 +85,18 @@ function hideLogin() {
 }
 
 async function showUser() {
-  userBox.hidden = false;
+  // Появились новые кнопки слева: scroll-snap держится за прежнюю «Обновить», возвращаем в начало.
+  if (logoutButton.hidden) {
+    for (const item of userItems) item.hidden = false;
+    toolbar.scrollLeft = 0;
+  }
   if (userName.textContent) return;
   const current = session;
   try {
     const me = await loadMe();
-    if (current === session) userName.textContent = me.login;
+    if (current !== session) return;
+    userName.textContent = me.login;
+    toolbar.scrollLeft = 0;
   } catch (error) {
     if (current !== session) return;
     if (error.status === 401) showLogin();
@@ -264,5 +273,6 @@ function setupInstall() {
 }
 
 setupInstall();
+watchToolbar(toolbar);
 start();
 refresh();
