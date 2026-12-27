@@ -91,3 +91,17 @@ export const loadPushKey = () => api("push/public-key");
 export const subscribePush = (subscription) => postJson("push/subscribe", subscription);
 export const unsubscribePush = (endpoint) => postJson("push/unsubscribe", { endpoint });
 export const sendTestPush = () => postJson("push/test");
+
+const putJson = (path, body) => api(path, {
+  method: "PUT",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(body),
+});
+const userPath = (name) => `admin/users/${encodeURIComponent(name)}`;
+
+export const loadPreferences = () => api("push/preferences");
+export const savePreferences = (change) => putJson("push/preferences", change);
+// Только для администратора: остальным сервер отвечает 403.
+export const loadUsers = () => api("admin/users");
+export const saveUserPreferences = (name, change) => putJson(`${userPath(name)}/preferences`, change);
+export const sendUserTest = (name) => postJson(`${userPath(name)}/test`);

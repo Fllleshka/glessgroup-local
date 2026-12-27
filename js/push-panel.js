@@ -1,9 +1,13 @@
 // Панель «Уведомления»: подписка этого устройства на Web Push.
-import { loadPushKey, sendTestPush, subscribePush, unsubscribePush } from "./api.js";
+import {
+  loadPreferences, loadPushKey, savePreferences, sendTestPush, subscribePush, unsubscribePush,
+} from "./api.js";
 import { installTarget, isStandalone } from "./install-target.js";
 import {
   deniedHint, pushErrorText, pushState, pushText, sameKey, testResultText, urlBase64ToUint8Array,
 } from "./push.js";
+import { NONE_ENABLED_TEXT, noneEnabled, normalizePreferences } from "./notify-state.js";
+import { createToggles } from "./notify-toggles.js";
 
 const READY_MS = 10000;
 const LOGOUT_MS = 5000;
@@ -56,6 +60,51 @@ export function createPushPanel({ button, panel, onUnauthorized }) {
   let serverKey = null;
   // Незаконченное включение: выход должен дождаться его, чтобы не оставить подписку.
   let pending = null;
+  // Меню видов уведомлений: переживает перерисовки, пока устройство подписано.
+  let menu = null;
+
+  // Настройки принадлежат учётной записи, а не устройству.
+  function createMenu() {
+    const current = generation;
+    const box = element("div", "notify-menu");
+
+    const onError = (error) => {
+      if (error.status !== 401) return false;
+      onUnauthorized();
+      return true;
+    };
+
+    async function load() {
+      box.replaceChildren(element("p", "muted", "Загружаю настройки…"));
+      try {
+        const preferences = normalizePreferences(await loadPreferences());
+        if (current !== generation) return;
+        const empty = element("p", "notify-empty", NONE_ENABLED_TEXT);
+        const onChange = (next) => { empty.hidden = !noneEnabled(next); };
+        onChange(preferences);
+        const list = createToggles({
+          idPrefix: "push",
+          preferences,
+          save: (key, value) => savePreferences({ [key]: value }),
+          onChange,
+          onError,
+        });
+        box.replaceChildren(empty, list, element("p", "muted", "Настройки общие для всех ваших устройств"));
+      } catch (error) {
+        if (current !== generation) return;
+        console.warn(error);
+        if (onError(error)) return;
+        const retry = element("button", "button", "Повторить");
+        retry.type = "button";
+        retry.addEventListener("click", load);
+        const text = element("p", "switch-error", `Не удалось загрузить настройки. ${pushErrorText(error)}`);
+        box.replaceChildren(text, retry);
+      }
+    }
+
+    load();
+    return box;
+  }
 
   function render(state, { note = "", actions = [] } = {}) {
     const nodes = [element("p", "push-text", pushText(state))];
@@ -67,6 +116,8 @@ export function createPushPanel({ button, panel, onUnauthorized }) {
       link.href = "install/ios.html";
       nodes.push(link);
     }
+    if (state === "subscribed") nodes.push(menu ??= createMenu());
+    else menu = null;
     const buttons = {
       off: [["Включить уведомления", enable]],
       subscribed: [["Проверить", test], ["Отключить", disable]],
@@ -87,7 +138,7 @@ export function createPushPanel({ button, panel, onUnauthorized }) {
   }
 
   function setBusy() {
-    for (const control of panel.querySelectorAll("button")) control.disabled = true;
+    for (const control of panel.querySelectorAll(".push-actions button")) control.disabled = true;
   }
 
   // Общий разбор ошибок: 401 — на вход, иначе сообщение в панели.
@@ -195,6 +246,7 @@ export function createPushPanel({ button, panel, onUnauthorized }) {
 
   function reset() {
     generation += 1;
+    menu = null;
     panel.hidden = true;
     panel.replaceChildren();
     button.setAttribute("aria-expanded", "false");

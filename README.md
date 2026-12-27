@@ -45,7 +45,7 @@ https://local.gless.group/install/ios.html и https://local.gless.group/install/
 |---|---|
 | `POST /api/v1/auth/login` `{login, password}` | 200 `{login}` и HttpOnly cookie; 401 `{detail}` |
 | `POST /api/v1/auth/logout` | 204 |
-| `GET /api/v1/auth/me` | 200 `{login}` или 401 |
+| `GET /api/v1/auth/me` | 200 `{login, is_admin}` или 401 |
 | `GET /api/v1/dashboard` | 200 с данными или 401 |
 
 Все запросы идут с `credentials: "include"`. На любой 401 страница показывает форму входа
@@ -73,6 +73,23 @@ API должен разрешить CORS для `https://local.gless.group` с �
 | `POST /api/v1/push/test` | 200 `{sent, failed, removed, errors}`, 409 или 503 |
 
 Содержимое push: `{title, body, url, tag}`.
+
+### Что присылать
+
+Виды уведомлений (названия — в `js/notify-categories.js`): `task_error`, `balance_low`,
+`task_missed`, `morning_summary`. Настройки принадлежат учётной записи и общие для всех её устройств.
+Подписанный пользователь меняет свои в панели «Уведомления». Администратор (`is_admin`) видит в шапке
+ссылку «Настройки уведомлений» на `admin.html`: там настройки всех пользователей и проверочная отправка.
+
+| Запрос | Ответ |
+|---|---|
+| `GET /api/v1/push/preferences` | 200 — четыре булевых поля |
+| `PUT /api/v1/push/preferences` (можно часть полей) | 200 — все четыре поля |
+| `GET /api/v1/admin/users` | 200 `[{login, is_admin, devices, preferences}]` или 403 |
+| `PUT /api/v1/admin/users/{login}/preferences` | 200 — этот пользователь, или 404 |
+| `POST /api/v1/admin/users/{login}/test` | 200 `{sent, failed, removed, errors}`, 409 или 503 |
+
+CORS на API должен разрешать метод `PUT`.
 
 ## Время
 

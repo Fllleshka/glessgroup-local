@@ -26,6 +26,8 @@ const userItems = document.querySelectorAll("[data-user]");
 const userName = document.getElementById("user-name");
 const logoutButton = document.getElementById("logout");
 const toolbar = document.getElementById("toolbar");
+// Ссылка на админку: только если /auth/me сказал is_admin.
+const adminLink = document.getElementById("admin-link");
 
 const push = createPushPanel({
   button: document.getElementById("push-toggle"),
@@ -36,6 +38,8 @@ const push = createPushPanel({
 let loading = false;
 let lastAttempt = 0;
 let timer = null;
+// Ответ /auth/me уже получен в этой сессии.
+let meLoaded = false;
 // Растёт при каждом показе формы входа: ответы на запросы прошлой сессии отбрасываются.
 let session = 0;
 // generated_at данных, которые сейчас на странице.
@@ -71,6 +75,8 @@ function showLogin(message = "") {
   header.hidden = true;
   for (const item of userItems) item.hidden = true;
   userName.textContent = "";
+  adminLink.hidden = true;
+  meLoaded = false;
   dataTime.textContent = "Загрузка…";
   loginForm.elements.password.value = "";
   loginError.textContent = message;
@@ -90,12 +96,15 @@ async function showUser() {
     for (const item of userItems) item.hidden = false;
     toolbar.scrollLeft = 0;
   }
-  if (userName.textContent) return;
+  // Ответ входа не содержит is_admin, поэтому спрашиваем, даже если имя уже известно.
+  if (meLoaded) return;
   const current = session;
   try {
     const me = await loadMe();
     if (current !== session) return;
+    meLoaded = true;
     userName.textContent = me.login;
+    adminLink.hidden = me.is_admin !== true;
     toolbar.scrollLeft = 0;
   } catch (error) {
     if (current !== session) return;

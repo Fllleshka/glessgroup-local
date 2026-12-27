@@ -6,3 +6,4 @@ import "./install-target.test.mjs";
 import "./push.test.mjs";
 import "./sw.test.mjs";
 import "./toolbar.test.mjs";
+import "./notify.test.mjs";
