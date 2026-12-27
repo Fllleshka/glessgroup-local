@@ -33,6 +33,18 @@
 
     <!-- Загрузка, нет входа, нет прав или ошибка; текст ставит js/admin.js. -->
     <div class="card admin-state" id="admin-state" role="status">Загрузка…</div>
+    <form class="card login-form add-user" id="add-user" method="post" novalidate hidden>
+      <h2>Добавить учётку</h2>
+      <label for="new-login">Логин</label>
+      <input id="new-login" name="login" type="text" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+      <label for="new-password">Пароль</label>
+      <input id="new-password" name="password" type="password" maxlength="256" autocomplete="new-password" required>
+      <label for="new-repeat">Повтор пароля</label>
+      <input id="new-repeat" name="repeat" type="password" maxlength="256" autocomplete="new-password" required>
+      <button class="button" type="submit">Добавить</button>
+      <p class="add-user-result" id="add-user-result" role="status"></p>
+    </form>
+    <p class="users-notice" id="users-notice" role="status"></p>
     <main class="users" id="users" hidden></main>
     <noscript><p class="banner">Для настройки уведомлений нужно включить JavaScript.</p></noscript>
   </div>

@@ -103,5 +103,7 @@ export const loadPreferences = () => api("push/preferences");
 export const savePreferences = (change) => putJson("push/preferences", change);
 // Только для администратора: остальным сервер отвечает 403.
 export const loadUsers = () => api("admin/users");
+export const createUser = (name, password) => postJson("admin/users", { login: name, password });
+export const deleteUser = (name) => api(userPath(name), { method: "DELETE" });
 export const saveUserPreferences = (name, change) => putJson(`${userPath(name)}/preferences`, change);
 export const sendUserTest = (name) => postJson(`${userPath(name)}/test`);

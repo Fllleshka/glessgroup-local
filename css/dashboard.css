@@ -83,6 +83,7 @@ h2 { font-size: 16px; margin: 24px 0 8px; }
   cursor: pointer;
 }
 .button:disabled { opacity: .6; cursor: default; }
+.button.danger { color: var(--bad); border-color: var(--bad); }
 
 /* Кнопки шапки: всегда одна строка, лишнее листается вбок.
    Отступ 3px (и обратный margin) — чтобы прокрутка не обрезала рамку фокуса. */
@@ -150,6 +151,10 @@ a.button { text-decoration: none; }
 .admin-badge { padding: 1px 6px; font-size: 12px; font-weight: 600; color: var(--api); background: var(--api-bg); border-radius: 4px; }
 .user-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .user-result { font-size: 13px; overflow-wrap: anywhere; }
+.add-user { max-width: 420px; margin-bottom: var(--gap); }
+.add-user h2 { margin: 0 0 4px; }
+.add-user-result { overflow-wrap: anywhere; }
+.users-notice:not(:empty) { margin-bottom: var(--gap); }
 .users-head { display: none; }
 @media (min-width: 900px) {
   .users { gap: 0; padding: 0 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }

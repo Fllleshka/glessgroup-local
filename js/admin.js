@@ -1,12 +1,16 @@
-// Страница admin.html: кому какие уведомления приходят. Права проверяет сервер (401 и 403).
-import { loadUsers, saveUserPreferences, sendUserTest } from "./api.js";
+// Страница admin.html: учётки и кому какие уведомления приходят. Права проверяет сервер (401 и 403).
+import { createUser, deleteUser, loadUsers, saveUserPreferences, sendUserTest } from "./api.js";
 import { pushErrorText, testResultText } from "./push.js";
 import { CATEGORIES } from "./notify-categories.js";
 import { NO_DEVICES_HINT, devicesText, normalizePreferences } from "./notify-state.js";
 import { createToggles } from "./notify-toggles.js";
+import { deleteConfirmText, newUserError } from "./user-form.js";
 
 const state = document.getElementById("admin-state");
 const users = document.getElementById("users");
+const addForm = document.getElementById("add-user");
+const addResult = document.getElementById("add-user-result");
+const notice = document.getElementById("users-notice");
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -17,6 +21,8 @@ function element(tag, className, text) {
 
 // Убирает список и показывает вместо него сообщение.
 function showState(...nodes) {
+  addForm.hidden = true;
+  notice.textContent = "";
   users.hidden = true;
   users.replaceChildren();
   state.replaceChildren(...nodes);
@@ -52,13 +58,34 @@ function headRow() {
   return row;
 }
 
+function deleteButton(user, result) {
+  const button = element("button", "button danger", "Удалить");
+  button.type = "button";
+  button.addEventListener("click", async () => {
+    if (!window.confirm(deleteConfirmText(user.login))) return;
+    button.disabled = true;
+    result.textContent = "Удаляю…";
+    try {
+      await deleteUser(user.login);
+    } catch (error) {
+      console.warn(error);
+      if (!accessError(error)) result.textContent = pushErrorText(error);
+      button.disabled = false;
+      return;
+    }
+    await load({ quiet: true });
+    if (!users.hidden) notice.textContent = `Учётка ${user.login} удалена`;
+  });
+  return button;
+}
+
 function userCard(user, index) {
   const card = element("section", "card user-card");
   card.setAttribute("aria-label", user.login);
 
   const info = element("div", "user-info");
   info.append(element("h2", "user-name", user.login));
-  if (user.is_admin) info.append(element("span", "admin-badge", "админ"));
+  if (user.is_admin) info.append(element("span", "admin-badge", "Администратор"));
   info.append(element("p", "muted", devicesText(user.devices)));
   if (!user.devices) info.append(element("p", "muted", NO_DEVICES_HINT));
 
@@ -86,27 +113,59 @@ function userCard(user, index) {
       button.disabled = false;
     }
   });
-  actions.append(button, result);
+  actions.append(button);
+  if (!user.is_admin) actions.append(deleteButton(user, result));
+  actions.append(result);
 
   card.append(info, toggles, actions);
   return card;
 }
 
-async function load() {
-  showState(element("p", "", "Загрузка…"));
+// quiet — обновление после добавления или удаления: список не прячется на время загрузки.
+async function load({ quiet = false } = {}) {
+  if (!quiet) showState(element("p", "", "Загрузка…"));
   try {
     const list = await loadUsers();
     users.replaceChildren(headRow(), ...list.map(userCard));
     users.hidden = false;
+    addForm.hidden = false;
     state.hidden = true;
   } catch (error) {
     console.warn(error);
     if (accessError(error)) return;
     const retry = element("button", "button", "Повторить");
     retry.type = "button";
-    retry.addEventListener("click", load);
+    retry.addEventListener("click", () => load());
     showState(element("p", "", `Не удалось загрузить пользователей. ${pushErrorText(error)}`), retry);
   }
 }
+
+addForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const { login, password, repeat } = addForm.elements;
+  const problem = newUserError({ login: login.value, password: password.value, repeat: repeat.value });
+  addResult.classList.toggle("login-error", Boolean(problem));
+  addResult.textContent = problem;
+  if (problem) return;
+
+  const button = addForm.querySelector("button");
+  button.disabled = true;
+  notice.textContent = "";
+  addResult.textContent = "Добавляю…";
+  try {
+    const user = await createUser(login.value.trim(), password.value);
+    addForm.reset();
+    addResult.textContent = `Учётка ${user.login} добавлена`;
+    await load({ quiet: true });
+  } catch (error) {
+    console.warn(error);
+    if (!accessError(error)) {
+      addResult.classList.add("login-error");
+      addResult.textContent = pushErrorText(error);
+    }
+  } finally {
+    button.disabled = false;
+  }
+});
 
 load();

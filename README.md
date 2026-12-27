@@ -79,17 +79,21 @@ API должен разрешить CORS для `https://local.gless.group` с �
 Виды уведомлений (названия — в `js/notify-categories.js`): `task_error`, `balance_low`,
 `task_missed`, `morning_summary`. Настройки принадлежат учётной записи и общие для всех её устройств.
 Подписанный пользователь меняет свои в панели «Уведомления». Администратор (`is_admin`) видит в шапке
-ссылку «Настройки уведомлений» на `admin.html`: там настройки всех пользователей и проверочная отправка.
+ссылку «Настройки уведомлений» на `admin.html`: там настройки всех пользователей и проверочная отправка,
+добавление и удаление учёток. Новая учётка создаётся без прав администратора; администратора удалить
+с сайта нельзя.
 
 | Запрос | Ответ |
 |---|---|
 | `GET /api/v1/push/preferences` | 200 — четыре булевых поля |
 | `PUT /api/v1/push/preferences` (можно часть полей) | 200 — все четыре поля |
 | `GET /api/v1/admin/users` | 200 `[{login, is_admin, devices, preferences}]` или 403 |
+| `POST /api/v1/admin/users` `{login, password}` | 201 — новый пользователь, 409 или 422 |
+| `DELETE /api/v1/admin/users/{login}` | 200 `{login, devices_removed}`, 404 или 409 |
 | `PUT /api/v1/admin/users/{login}/preferences` | 200 — этот пользователь, или 404 |
 | `POST /api/v1/admin/users/{login}/test` | 200 `{sent, failed, removed, errors}`, 409 или 503 |
 
-CORS на API должен разрешать метод `PUT`.
+CORS на API должен разрешать методы `PUT` и `DELETE`.
 
 ## Время
 
