@@ -360,4 +360,26 @@ summary.commit-row:focus-visible, .commits:focus-visible { outline: 2px solid va
 /* Отступ под «чёлку» уже занят баннером. */
 .install-banner:not([hidden]) + .wrap { padding-top: 12px; }
 
+/* «Потяните, чтобы обновить»: выезжает сверху по мере жеста (js/pull-refresh.js).
+   contain — чтобы в обычной вкладке Chrome не срабатывало заодно его собственное обновление;
+   на форме входа нашего жеста нет, поэтому там браузерный остаётся. */
+html:has(#pull-refresh):has(#login-view[hidden]) { overscroll-behavior-y: contain; }
+.pull {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+  display: flex; justify-content: center; padding-top: env(safe-area-inset-top);
+  pointer-events: none; visibility: hidden;
+  --pull-progress: 0;
+  transform: translateY(calc((var(--pull-progress) - 1) * 100%));
+  transition: transform .2s, visibility .2s;
+}
+.pull.active { visibility: visible; }
+/* За пальцем — без задержки. */
+.pull.dragging { transition: none; }
+.pull-text {
+  margin: 8px; padding: 6px 14px; font-size: 13px; color: var(--accent);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: 0 2px 8px rgb(0 0 0 / .18);
+}
+@media (prefers-reduced-motion: reduce) { .pull { transform: none; transition: none; } }
+
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

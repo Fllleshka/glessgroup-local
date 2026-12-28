@@ -7,9 +7,12 @@ import {
 import { NO_SESSION_TEXT, loginErrorText } from "./session.js";
 import { createPushPanel } from "./push-panel.js";
 import { watchToolbar } from "./toolbar.js";
+import { watchPullRefresh } from "./pull-refresh.js";
 import { DISMISS_KEY, installTarget, isStandalone, showInstallBanner } from "./install-target.js";
 
 const REFRESH_MS = 5 * 60 * 1000;
+// При возвращении в приложение данные нужны свежее, чем по таймеру.
+const RETURN_REFRESH_MS = 60 * 1000;
 
 const content = document.getElementById("content");
 const banner = document.getElementById("banner");
@@ -219,8 +222,23 @@ document.getElementById("retry").addEventListener("click", () => refresh());
 window.addEventListener("online", () => refresh());
 
 // iPhone замораживает таймеры в фоне: при возвращении на страницу обновляем, если пора.
+function refreshOnReturn() {
+  if (Date.now() - lastAttempt >= RETURN_REFRESH_MS) refresh();
+}
+
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden && Date.now() - lastAttempt >= REFRESH_MS) refresh();
+  if (!document.hidden) refreshOnReturn();
+});
+// Возврат «назад» из bfcache: страница не загружается заново.
+window.addEventListener("pageshow", (event) => {
+  if (event.persisted) refreshOnReturn();
+});
+
+// Тот же refresh(), что и у кнопки. На форме входа и пока запрос уже идёт жест не начинается.
+watchPullRefresh({
+  indicator: document.getElementById("pull-refresh"),
+  isEnabled: () => loginView.hidden && !loading,
+  onRefresh: () => refresh(),
 });
 
 // Версию пишет деплой в version.txt: она идёт в подвал и в имя кэша service worker.

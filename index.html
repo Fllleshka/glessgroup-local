@@ -22,6 +22,8 @@
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
+  <!-- Индикатор жеста «потяните, чтобы обновить»; управляет js/pull-refresh.js. -->
+  <div class="pull" id="pull-refresh" role="status"><span class="pull-text"></span></div>
   <!-- Узкий баннер «поставьте на телефон». Показывает js/app.js; крестик прячет на 30 дней. -->
   <div class="install-banner" id="install-banner" data-install hidden>
     <a class="install-banner-link" data-target="auto" href="install/ios.html">

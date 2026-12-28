@@ -27,6 +27,7 @@ const SHELL = [
   "js/offline.js",
   "js/push.js",
   "js/push-panel.js",
+  "js/pull-refresh.js",
   "js/render.js",
   "js/session.js",
   "js/toolbar.js",

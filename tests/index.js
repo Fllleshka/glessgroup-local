@@ -8,3 +8,4 @@ import "./sw.test.mjs";
 import "./toolbar.test.mjs";
 import "./notify.test.mjs";
 import "./user-form.test.mjs";
+import "./pull-refresh.test.mjs";
